@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Molecular Cabinet — an illustrated encyclopaedia</title>
+<meta name="description" content="A three-dimensional encyclopaedia of viruses and small molecules, rendered with three.js in the style of an old plate book.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%237c2d2a'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%237c2d2a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="mast-top">
+      <span>An illustrated encyclopaedia</span><span class="mid">·</span><span>Vol. I</span><span class="mid">·</span><span>MMXXVI</span>
+    </div>
+    <h1>The Molecular Cabinet</h1>
+    <p class="mast-sub">Being a faithful account of certain microscopic machines — their form, habit and dimension — drawn from the life, and rendered in light.</p>
+    <div class="rule-double"></div>
+  </header>
+
+  <section class="lede">
+    <p class="dropcap">There is an hour in every natural history when the specimen leaves the page and stands in the room. This cabinet is that hour. Thirteen plates — eight virus particles and five small molecules — each built from geometry alone, no photographs, no downloads, every spike and bond placed by hand of code. Turn to a plate from the contents, and the specimen will rise under the lens: drag to orbit it, scroll to draw nearer, and read the catalogue beneath as you would the caption of an engraving.</p>
+    <p>The instruments are old and the subjects are not: a bacteriophage described in the first days of virology, a coronavirus that rearranged a century, a fullerene named for an architect. They are set here in the manner of a plate book — paper, ink, gilding — because the newest science deserves the oldest courtesy.</p>
+  </section>
+
+  <main class="atlas">
+
+    <aside class="contents" aria-label="Contents">
+      <h2 id="part1-title">Part I — The Viruses <span>Plates I – VIII</span></h2>
+      <ol id="virus-index"></ol>
+      <h2 id="part2-title">Part II — Small Molecules <span>Plates IX – XIII</span></h2>
+      <ol id="molecule-index"></ol>
+      <p class="hint">↑ ↓ or J K — turn the pages<br>R — reset the view<br>drag the plate — orbit · scroll — approach</p>
+    </aside>
+
+    <section class="viewer" aria-label="Plate">
+      <figure class="plate">
+        <div class="plate-frame">
+          <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+          <canvas id="stage" aria-label="Three-dimensional model of the selected specimen"></canvas>
+          <span class="tag plate-no">Plate <span id="plate-no">I</span></span>
+          <span class="tag plate-mag" id="plate-mag">× 400 000</span>
+          <span class="tag scalebar"><i></i><em id="scale-label">200 nm</em></span>
+          <span class="tag fig" id="fig">fig. 1</span>
+          <div class="gl-fallback">
+            <p>This plate requires WebGL, which this browser has declined to offer.<br>The rest of the cabinet remains readable.</p>
+          </div>
+        </div>
+        <figcaption id="caption">
+          <div class="cap-head">
+            <h3 id="cap-name">—</h3>
+            <div class="cap-sub" id="cap-sub">—</div>
+          </div>
+          <div class="cap-grid">
+            <p class="blurb" id="cap-blurb">—</p>
+            <dl class="specs" id="cap-specs"></dl>
+          </div>
+          <p class="note" id="cap-note">—</p>
+        </figcaption>
+      </figure>
+      <div class="controls">
+        <button type="button" id="btn-rotate">Rotate — on</button>
+        <button type="button" id="btn-wire">X-ray — off</button>
+        <button type="button" id="btn-reset">Reset view</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="colophon">
+    Set in Cormorant Garamond &amp; IBM Plex Mono · Rendered with three.js r187, no photographs, no downloads ·
+    Every model in this cabinet is geometry — assembled, not captured<br>
+    <a href="../">← return to the parlour (all demos)</a>
+  </footer>
+
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
