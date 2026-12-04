@@ -4,6 +4,13 @@ A Roland TB-303 modelled from scratch in the Web Audio API — no samples, no
 libraries, no build step. Open `index.html` from any static server (GitHub
 Pages serves it at `../tb-303/`) and press play.
 
+## Design
+
+A light "service manual" look: warm paper ground, ink typography, hairline
+rules, one signal-vermilion accent (Braun blue for slides only), figure
+captions (`FIG. 1 — OUTPUT TRACE`, …) and a chart-recorder ink trace instead
+of a neon oscilloscope. The whole theme lives in `css/style.css`.
+
 ## What's modelled
 
 The 303's character comes from three things, all present here:
@@ -36,7 +43,7 @@ Plain ES modules, no framework, ~1400 lines total:
 | `js/audio/sequencer.js` | lookahead scheduler ("two clocks" pattern): a 25 ms `setInterval` queues notes 120 ms ahead against `AudioContext.currentTime`, so timing stays sample-accurate under main-thread load; the UI drains a queue to move the playhead |
 | `js/ui/grid.js` | piano-roll grid (24 rows × 16 steps) + accent/slide rows; pointer painting, right-click accent, shift-click slide |
 | `js/ui/knobs.js` | rotary knob widget: drag / wheel / double-click-reset, linear or exponential taper |
-| `js/ui/visualizer.js` | phosphor-green oscilloscope from the analyser node |
+| `js/ui/visualizer.js` | chart-recorder trace (ink on paper) from the analyser node |
 | `js/main.js` | wiring: transport, presets, keyboard, playhead loop |
 
 ## Controls
