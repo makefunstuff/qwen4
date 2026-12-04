@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TB-303 // Acid Synthesizer — qwen4</title>
+<meta name="description" content="A Roland TB-303 style acid synthesizer modelled in pure Web Audio. No samples, no libraries.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307090c'/%3E%3Cpath d='M2 16h5l3-9 5 18 4-13 3 4h8' stroke='%233dff7a' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="room" aria-hidden="true"></div>
+
+<header class="wordmark">
+  <h1>TB-303</h1>
+  <p>ACID SYNTHESIZER &middot; MODELLED IN WEB AUDIO &middot; NO SAMPLES &middot; NO LIBRARIES</p>
+</header>
+
+<main>
+  <!-- the instrument: one milled-aluminium object -->
+  <section class="machine" aria-label="Synthesizer panel">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <span class="screw bl" aria-hidden="true"></span>
+    <span class="screw br" aria-hidden="true"></span>
+
+    <div class="brandrow">
+      <div class="switches">
+        <button id="wavebtn" class="pbtn" type="button" aria-pressed="false">
+          <i class="led"></i><span class="blab">WAVE <b id="wavetext">SAW</b></span>
+        </button>
+        <button id="subbtn" class="pbtn" type="button" aria-pressed="false">
+          <i class="led"></i><span class="blab">SUB</span>
+        </button>
+      </div>
+      <div class="brand">ACID&nbsp;BASS&nbsp;LINE</div>
+      <button id="runstop" class="pbtn run" type="button" aria-pressed="false">
+        <i class="led"></i><span class="blab">RUN / STOP</span>
+      </button>
+    </div>
+
+    <div class="toprow" id="topknobs" aria-label="Voice controls"></div>
+
+    <div class="midrow">
+      <div class="bigk" id="tempoknob" aria-label="Tempo"></div>
+      <div class="scopewin">
+        <canvas id="scope" role="img" aria-label="Output trace"></canvas>
+        <span class="glass" aria-hidden="true"></span>
+      </div>
+      <div class="bigk" id="volumeknob" aria-label="Volume"></div>
+    </div>
+
+    <div class="stepstrip" id="steps" aria-label="Step sequencer"></div>
+  </section>
+
+  <!-- the pattern editor: dark glass, second object in the same language -->
+  <section class="editor" aria-label="Pattern editor">
+    <div class="editorhead">
+      <label class="elabel" for="preset">PATTERN</label>
+      <select id="preset"></select>
+      <button id="random" class="ebtn" type="button">RANDOM</button>
+      <button id="clear" class="ebtn" type="button">CLEAR</button>
+      <span class="ehint">click paint &middot; right-click accent &middot; shift slide</span>
+    </div>
+    <div id="roll" class="roll"></div>
+    <div id="keys" class="keys" aria-label="Live keyboard"></div>
+  </section>
+
+  <footer>
+    <p id="hints">
+      <b>space</b> run/stop &middot; <b>a…'</b> live notes &middot; <b>z/x</b> octave &middot;
+      <b>shift+key</b> accent &middot; knobs: drag or scroll, double-click resets
+    </p>
+    <p class="credit">Built by a local model — part of the <a href="../">qwen4</a> demo collection</p>
+  </footer>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
