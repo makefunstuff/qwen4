@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TB-303 // Acid Synthesizer — qwen4</title>
+<meta name="description" content="A Roland TB-303 style acid synthesizer modelled in pure Web Audio. No samples, no libraries.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307090c'/%3E%3Cpath d='M2 16h5l3-9 5 18 4-13 3 4h8' stroke='%233dff7a' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+
+<header>
+  <h1>TB-303 <span>// ACID SYNTHESIZER</span></h1>
+  <p class="sub">Roland TB-303 modelled in Web Audio — no samples, no libraries, no build step</p>
+</header>
+
+<main>
+  <section id="transport" aria-label="Transport">
+    <button id="play" type="button">▶ PLAY</button>
+    <label class="preset-label" for="preset">PATTERN</label>
+    <select id="preset"></select>
+    <button id="random" type="button">RANDOM</button>
+    <button id="clear" type="button">CLEAR</button>
+  </section>
+
+  <canvas id="scope" aria-label="Oscilloscope" role="img"></canvas>
+
+  <section id="sequencer" aria-label="Step sequencer">
+    <div id="roll" class="roll"></div>
+    <div id="accrow" class="steprow"></div>
+    <div id="sliderow" class="steprow"></div>
+  </section>
+
+  <section id="panel" aria-label="Synthesizer panel">
+    <div id="knobs" class="knobs"></div>
+    <div class="toggles">
+      <button id="wave" class="toggle" type="button">WAVE: SAW</button>
+      <button id="sub" class="toggle" type="button">SUB: OFF</button>
+    </div>
+  </section>
+
+  <footer>
+    <p id="hints">
+      <b>click</b> place note · <b>drag</b> paint · <b>right-click</b> accent ·
+      <b>shift+click</b> slide · <b>space</b> play/stop ·
+      <b>a…'</b> live notes · <b>z/x</b> octave · <b>shift+key</b> accent
+    </p>
+    <p class="credit">Built by a local model — part of the <a href="../">qwen4</a> demo collection</p>
+  </footer>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
