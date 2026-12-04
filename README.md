@@ -12,3 +12,7 @@ Live at **https://makefunstuff.github.io/qwen4/**
   (no samples, no libraries): 16-step piano-roll sequencer with accent + slide, filter
   envelope, resonant self-oscillating filter, drive, live oscilloscope, computer-keyboard
   playing. See [`tb-303/README.md`](./tb-303/README.md) for the architecture notes.
+- **[The Molecular Cabinet](./molecules/)** — an illustrated encyclopaedia of viruses and small
+  molecules in three.js: eight virus particles and five molecules, every one built procedurally
+  from geometry (no downloads, no photographs), set in an old plate-book style. See
+  [`molecules/README.md`](./molecules/README.md) for the construction notes.

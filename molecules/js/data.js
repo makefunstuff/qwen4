@@ -1,0 +1,257 @@
+// data.js — the contents of the cabinet. Thirteen plates: eight virus
+// particles, five small molecules. The text is the catalogue entry; the
+// `model` key names the procedural builder in viruses.js / molecules.js.
+
+export const PARTS = [
+  {
+    id: 'viruses',
+    title: 'Part I — The Viruses',
+    range: 'Plates I – VIII',
+    kind: 'virus',
+    listId: 'virus-index',
+  },
+  {
+    id: 'molecules',
+    title: 'Part II — Small Molecules',
+    range: 'Plates IX – XIII',
+    kind: 'molecule',
+    listId: 'molecule-index',
+  },
+];
+
+export const ENTRIES = [
+  {
+    plate: 'I',
+    kind: 'virus',
+    model: 't4',
+    name: 'Bacteriophage T4',
+    sub: 'The mechanical hunter',
+    specs: [
+      ['Family', 'Straboviridae (Myoviridae)'],
+      ['Genome', 'dsDNA · 169 kbp'],
+      ['Dimensions', 'head ≈ 86 nm · tail ≈ 100 nm'],
+      ['First observed', 'c. 1917, in the first days of virology'],
+    ],
+    mag: '× 400 000',
+    scale: '200 nm',
+    blurb:
+      'A bacteriophage is a machine with a single job: land upon an Escherichia coli cell, fire the contractile tail, and inject its genome under pressure. Nothing about it is accidental — every angle is engineered for delivery, and the head holds its DNA under enough tension to pierce a bacterium.',
+    note: 'The tail sheath contracts like a cellular syringe; a century later, the same geometry inspires needle-free injectors.',
+  },
+  {
+    plate: 'II',
+    kind: 'virus',
+    model: 'sars',
+    name: 'SARS-CoV-2',
+    sub: 'The crown that rearranged the century',
+    specs: [
+      ['Family', 'Coronaviridae'],
+      ['Genome', '(+) ssRNA · 29.9 kbp — the largest known RNA genome'],
+      ['Dimensions', '≈ 60–140 nm, spikes included'],
+      ['First observed', 'November 2019, Wuhan'],
+    ],
+    mag: '× 120 000',
+    scale: '100 nm',
+    blurb:
+      'The spike trimers that ring its envelope gave the virus its name: corona, a crown. Each trimer is a hinged machine — it recognises a receptor, changes shape, and fuses two membranes into one. The genome inside is a single strand of RNA nearly thirty thousand letters long.',
+    note: 'Its spike can adopt two shapes at once — closed, or primed. The hinge is the whole story of infection.',
+  },
+  {
+    plate: 'III',
+    kind: 'virus',
+    model: 'flu',
+    name: 'Influenza A virus',
+    sub: 'The shapeshifter',
+    specs: [
+      ['Family', 'Orthomyxoviridae'],
+      ['Genome', '(−) ssRNA · eight segments'],
+      ['Dimensions', '≈ 80–120 nm'],
+      ['First isolated', '1933 — haemagglutinin and neuraminidase described'],
+    ],
+    mag: '× 200 000',
+    scale: '100 nm',
+    blurb:
+      'Two kinds of spike cover the envelope: the mushroom-shaped haemagglutinin that lets the virus cling to a cell, and the boxy neuraminidase that pries it loose again. Inside, the genome is dealt in eight separate pieces — a deck that two viruses sharing a cell can reshuffle.',
+    note: 'Reassortment is why a new influenza strain can arrive whole, wearing a coat no immune system has seen.',
+  },
+  {
+    plate: 'IV',
+    kind: 'virus',
+    model: 'hiv',
+    name: 'Human immunodeficiency virus 1',
+    sub: 'The quiet saboteur',
+    specs: [
+      ['Family', 'Retroviridae · Lentivirus'],
+      ['Genome', '(+) ssRNA · diploid, two copies'],
+      ['Dimensions', '≈ 120 nm'],
+      ['First isolated', '1983, Paris and Atlanta'],
+    ],
+    mag: '× 250 000',
+    scale: '100 nm',
+    blurb:
+      'Beneath its studded envelope, HIV keeps a secret: a cone-shaped capsid, not a sphere — a full stop in the grammar of viruses. Two copies of its RNA ride inside, waiting to be rewritten into the host’s own genome by the enzyme it carries with it.',
+    note: 'The cone is why electron microscopists could recognise HIV by silhouette alone, years before anyone knew what it did.',
+  },
+  {
+    plate: 'V',
+    kind: 'virus',
+    model: 'tmv',
+    name: 'Tobacco mosaic virus',
+    sub: 'The first crystal',
+    specs: [
+      ['Family', 'Tobamoviridae'],
+      ['Genome', '(+) ssRNA · 6.4 kbp'],
+      ['Dimensions', 'rod, 300 × 18 nm'],
+      ['First observed', '1892, Ivanovsky — crystallised 1935, Stanley'],
+    ],
+    mag: '× 90 000',
+    scale: '300 nm',
+    blurb:
+      'A rod, hollow at the axis, wound from two hundred identical protein subunits in a right-handed helix — and down its centre, one strand of RNA, coiled like the rod that carries it. The simplest architecture in virology, and the one that proved viruses are chemistry.',
+    note: 'The first virus to be crystallised — and the first proof that a virus is a molecule with a shape, not a germ with a face.',
+  },
+  {
+    plate: 'VI',
+    kind: 'virus',
+    model: 'rabies',
+    name: 'Rabies virus',
+    sub: 'The bullet',
+    specs: [
+      ['Family', 'Rhabdoviridae'],
+      ['Genome', '(−) ssRNA · 12 kbp'],
+      ['Dimensions', 'bullet, ≈ 75 × 180 nm'],
+      ['First observed', '1903 — bullet geometry described'],
+    ],
+    mag: '× 150 000',
+    scale: '150 nm',
+    blurb:
+      'Flat at one end where it budded from the cell it left, domed at the other: a bullet. Around its cylinder, short spikes of glycoprotein wait for a nerve ending. Inside, the genome is wound in a helix so exact that the whole particle keeps its shape like a machined part.',
+    note: 'Its silhouette is so characteristic that early virologists could identify it in a micrograph before a single stain was applied.',
+  },
+  {
+    plate: 'VII',
+    kind: 'virus',
+    model: 'ebola',
+    name: 'Ebola virus (Zaire)',
+    sub: 'The shepherd’s crook',
+    specs: [
+      ['Family', 'Filoviridae'],
+      ['Genome', '(−) ssRNA · 19 kbp'],
+      ['Dimensions', '≈ 80 nm wide, up to 1 000 nm long'],
+      ['First observed', '1976, beside the Ebola River, Zaire'],
+    ],
+    mag: '× 60 000',
+    scale: '1 µm',
+    blurb:
+      'Not a sphere but a thread: a filament that twists, curls, forks and crooks, studded end to end with spike trimers. A single droplet can hold a tangle of them, each many times the length of a human hair — a geometry that made the virus’s name after the river it was first seen beside.',
+    note: 'The filaments are pleomorphic — the same virus can be a short rod, a long thread, or a shepherd’s crook, all in one sample.',
+  },
+  {
+    plate: 'VIII',
+    kind: 'virus',
+    model: 'adenovirus',
+    name: 'Human adenovirus',
+    sub: 'The twenty-faced jar',
+    specs: [
+      ['Family', 'Adenoviridae'],
+      ['Genome', 'dsDNA · 36 kbp, linear'],
+      ['Dimensions', '≈ 90–100 nm, icosahedral'],
+      ['First isolated', '1953, from adenoid tissue'],
+    ],
+    mag: '× 180 000',
+    scale: '100 nm',
+    blurb:
+      'Twenty triangular faces, twelve vertices, and from each vertex a bent fibre with a knob at its tip — a geometry so regular it reads as architecture. The fibre is the virus’s hand: it greets a receptor on the cell, and the cell opens.',
+    note: 'Its capsid is one of the few viral shapes that is literally a Platonic solid — symmetry doing the work of chemistry.',
+  },
+  {
+    plate: 'IX',
+    kind: 'molecule',
+    model: 'water',
+    name: 'Water',
+    sub: 'H₂O — the solvent of life',
+    specs: [
+      ['Formula', 'H₂O'],
+      ['Molar mass', '18.015 g·mol⁻¹'],
+      ['Geometry', 'bent · 104.5° · O–H 0.96 Å'],
+      ['Known since', 'always'],
+    ],
+    mag: '× 20 000 000',
+    scale: '0.3 nm',
+    blurb:
+      'Three atoms, one of them stubborn: oxygen pulls its electrons close, leaving the hydrogens slightly bare, and every water molecule reaches for its neighbours with a hydrogen bond. The angle — 104.5° — is small enough to bend, and that bend is why ice floats and rain falls.',
+    note: 'The hinge of the biosphere: a molecule whose asymmetry makes it a solvent, a weather engine, and a structural paradox.',
+  },
+  {
+    plate: 'X',
+    kind: 'molecule',
+    model: 'methane',
+    name: 'Methane',
+    sub: 'CH₄ — the simplest architecture',
+    specs: [
+      ['Formula', 'CH₄'],
+      ['Molar mass', '16.04 g·mol⁻¹'],
+      ['Geometry', 'tetrahedral · 109.5° · C–H 1.09 Å'],
+      ['First synthesised', '1856, Berthelot'],
+    ],
+    mag: '× 30 000 000',
+    scale: '0.4 nm',
+    blurb:
+      'One carbon, four hydrogens, and the most stable arrangement geometry allows: four identical bonds placed as far from each other as a sphere permits. The tetrahedron is the least argument in chemistry — the shape every tetravalent atom eventually accepts.',
+    note: 'The same tetrahedral angle appears in silicon, in ammonium, in the diamond — geometry’s one good answer.',
+  },
+  {
+    plate: 'XI',
+    kind: 'molecule',
+    model: 'benzene',
+    name: 'Benzene',
+    sub: 'C₆H₆ — the ring that dreamt itself',
+    specs: [
+      ['Formula', 'C₆H₆'],
+      ['Molar mass', '78.11 g·mol⁻¹'],
+      ['Geometry', 'planar hexagon · C–C 1.40 Å'],
+      ['Ring proposed', '1865, Kekulé'],
+    ],
+    mag: '× 10 000 000',
+    scale: '0.5 nm',
+    blurb:
+      'Six carbons in a perfect hexagon, each carrying one hydrogen, all bonds equal — a ring that refused to behave like the open-chain molecules chemists expected, until Kekulé proposed it closed. The aromatic sextet: electrons shared around the loop, giving the ring a stability no single bond explains.',
+    note: 'Kekulé said the ring came to him in a dream — a snake seizing its own tail. The ouroboros was good chemistry.',
+  },
+  {
+    plate: 'XII',
+    kind: 'molecule',
+    model: 'c60',
+    name: 'Buckminsterfullerene',
+    sub: 'C₆₀ — the geodesic cage',
+    specs: [
+      ['Formula', 'C₆₀'],
+      ['Molar mass', '720.66 g·mol⁻¹'],
+      ['Geometry', 'truncated icosahedron · 12 pentagons, 20 hexagons'],
+      ['Discovered', '1985, Kroto · Curl · Smalley — Nobel 1996'],
+    ],
+    mag: '× 5 000 000',
+    scale: '0.7 nm',
+    blurb:
+      'Sixty carbons on the surface of a sphere, arranged exactly as Buckminster Fuller’s geodesic domes: twelve pentagons stitched into twenty hexagons, ninety bonds, no edges wasted. Found in soot and in space, it is the molecule that opened the age of carbon’s third dimension.',
+    note: 'Named for an architect, not a chemist — the only molecule in this cabinet to honour a builder of buildings.',
+  },
+  {
+    plate: 'XIII',
+    kind: 'molecule',
+    model: 'caffeine',
+    name: 'Caffeine',
+    sub: 'C₈H₁₀N₄O₂ — the polite stimulant',
+    specs: [
+      ['Formula', 'C₈H₁₀N₄O₂'],
+      ['Molar mass', '194.19 g·mol⁻¹'],
+      ['Geometry', 'fused purine rings, planar · three N-methyl groups'],
+      ['Isolated from coffee', '1819, Runge'],
+    ],
+    mag: '× 8 000 000',
+    scale: '0.8 nm',
+    blurb:
+      'A purine in a borrowed coat: two fused rings, flat as a page, with three methyl groups set upon the nitrogens like signet rings. The methyls are the whole trick — they let the molecule sit in the adenosine receptor as a false key, and the body waits for a message that never arrives.',
+    note: 'A plant’s insecticide, refined by roasting, became a civilisation’s morning ritual. Chemistry is a long conversation.',
+  },
+];
