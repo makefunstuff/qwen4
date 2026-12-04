@@ -1,4 +1,4 @@
-// Ink-on-paper chart trace fed by the engine's analyser node.
+// Phosphor-green trace for the recessed scope window, fed by the analyser.
 
 export class Visualizer {
   constructor(canvas, engine) {
@@ -30,16 +30,15 @@ export class Visualizer {
     const { w, h } = this;
     g.clearRect(0, 0, w, h);
 
-    // faint grid
-    g.strokeStyle = 'rgba(25, 23, 19, 0.05)';
+    // faint graticule
+    g.strokeStyle = 'rgba(61, 255, 122, 0.06)';
     g.lineWidth = 1;
     g.beginPath();
     for (let x = 0; x <= w; x += 40) { g.moveTo(x, 0); g.lineTo(x, h); }
     for (let y = 0; y <= h; y += 24) { g.moveTo(0, y); g.lineTo(w, y); }
     g.stroke();
 
-    // center line
-    g.strokeStyle = 'rgba(25, 23, 19, 0.14)';
+    g.strokeStyle = 'rgba(61, 255, 122, 0.15)';
     g.beginPath();
     g.moveTo(0, h / 2);
     g.lineTo(w, h / 2);
@@ -47,8 +46,7 @@ export class Visualizer {
 
     const analyser = this.engine.analyser;
     if (!analyser) {
-      // flat idle line
-      g.strokeStyle = 'rgba(25, 23, 19, 0.3)';
+      g.strokeStyle = 'rgba(61, 255, 122, 0.35)';
       g.lineWidth = 1.5;
       g.beginPath();
       g.moveTo(0, h / 2);
@@ -62,10 +60,10 @@ export class Visualizer {
     }
     analyser.getByteTimeDomainData(this.data);
 
-    g.strokeStyle = '#191713';
-    g.lineWidth = 1.6;
-    g.shadowColor = 'rgba(25, 23, 19, 0.25)';
-    g.shadowBlur = 0;
+    g.strokeStyle = '#3dff7a';
+    g.lineWidth = 1.8;
+    g.shadowColor = 'rgba(61, 255, 122, 0.9)';
+    g.shadowBlur = 10;
     g.beginPath();
     const n = this.data.length;
     for (let i = 0; i < n; i++) {

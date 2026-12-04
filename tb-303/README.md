@@ -6,10 +6,13 @@ Pages serves it at `../tb-303/`) and press play.
 
 ## Design
 
-A light "service manual" look: warm paper ground, ink typography, hairline
-rules, one signal-vermilion accent (Braun blue for slides only), figure
-captions (`FIG. 1 — OUTPUT TRACE`, …) and a chart-recorder ink trace instead
-of a neon oscilloscope. The whole theme lives in `css/style.css`.
+The interface *is* the instrument: one milled-aluminium machine — silkscreen
+labels, knob row with tick skirts, big TEMPO / VOLUME knobs, RUN/STOP and
+waveform/sub switches with LEDs, a recessed CRT scope window, and a step
+strip whose LEDs flash with the sequencer clock. Below it, the pattern editor
+is a second object in dark glass with a live piano keyboard. Sound is the
+only light source: LEDs, the phosphor trace and the playhead carry the
+feedback. The whole look lives in `css/style.css`.
 
 ## What's modelled
 
@@ -41,9 +44,11 @@ Plain ES modules, no framework, ~1400 lines total:
 | `js/data/presets.js` | pattern model (`{n, accent, slide}` × 16 steps), 4 built-in patterns, random generator |
 | `js/audio/engine.js` | `SynthEngine` + `Voice`: oscillator/filter/VCA graph, envelopes, voice stealing (8 voices), glide |
 | `js/audio/sequencer.js` | lookahead scheduler ("two clocks" pattern): a 25 ms `setInterval` queues notes 120 ms ahead against `AudioContext.currentTime`, so timing stays sample-accurate under main-thread load; the UI drains a queue to move the playhead |
-| `js/ui/grid.js` | piano-roll grid (24 rows × 16 steps) + accent/slide rows; pointer painting, right-click accent, shift-click slide |
+| `js/ui/grid.js` | piano-roll editor grid (24 rows × 16 steps); pointer painting, right-click accent, shift-click slide |
+| `js/ui/steps.js` | hardware step strip: ACCENT / SLIDE / STEP rows with LEDs, playhead flash |
+| `js/ui/keys.js` | live piano keyboard (shift = accent), lights the key that was played |
 | `js/ui/knobs.js` | rotary knob widget: drag / wheel / double-click-reset, linear or exponential taper |
-| `js/ui/visualizer.js` | chart-recorder trace (ink on paper) from the analyser node |
+| `js/ui/visualizer.js` | phosphor trace for the recessed scope window, from the analyser node |
 | `js/main.js` | wiring: transport, presets, keyboard, playhead loop |
 
 ## Controls

@@ -55,17 +55,19 @@ class Voice {
     }
 
     // Amplitude contour: fast attack, exponential decay (no sustain, like the 303).
-    const dur = Math.max(0.06, p.decay * (accent ? 1.2 : 1));
+    // The ACCENT knob scales how much an accented step stands out.
+    const a = accent ? p.accent : 0;
+    const dur = Math.max(0.06, p.decay * (1 + 0.2 * a));
     this.dur = dur;
-    const peak = accent ? 0.9 : 0.55;
+    const peak = 0.55 + 0.5 * a;
     this.vca.gain.setValueAtTime(0.0001, time);
     this.vca.gain.linearRampToValueAtTime(peak, time + 0.004);
     this.vca.gain.exponentialRampToValueAtTime(0.0001, time + dur);
 
     // Filter envelope: snap up with the mod amount, decay back down.
     const base = Math.min(11000, Math.max(40, p.cutoff));
-    const start = base * (accent ? 1.3 : 1);
-    const peakF = Math.min(11500, base * (1 + p.mod * 2.4) * (accent ? 1.35 : 1));
+    const start = base * (1 + 0.3 * a);
+    const peakF = Math.min(11500, base * (1 + p.mod * 2.4) * (1 + 0.3 * a));
     const endF = Math.max(45, base * 0.55);
     this.filter.frequency.setValueAtTime(start, time);
     this.filter.frequency.linearRampToValueAtTime(peakF, time + 0.012);
@@ -130,6 +132,7 @@ export class SynthEngine {
       decay: 0.3,    // seconds
       mod: 0.9,      // filter envelope amount, 0..2
       drive: 0.3,    // 0..1
+      accent: 0.6,   // 0..1, how hard accented steps hit
       volume: 0.8,   // 0..1
     };
   }
@@ -194,6 +197,7 @@ export class SynthEngine {
     const voice = new Voice(this, row, { accent, time: t });
     this.voices.push(voice);
     this.lastVoice = voice;
+    this.lastRow = row;
 
     // Voice stealing: fade out the oldest if we run out of headroom.
     if (this.voices.length > MAX_VOICES) {

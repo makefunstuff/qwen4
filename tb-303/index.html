@@ -9,47 +9,67 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="crt" aria-hidden="true"></div>
+<div class="room" aria-hidden="true"></div>
 
-<header>
-  <div class="docline"><span>DOC WA-303 · WEB-AUDIO EMULATION</span><span>16-STEP SEQUENCER · REV C</span></div>
-  <h1>TB-303<span>ACID SYNTHESIZER</span></h1>
-  <p class="sub">A Roland TB-303 modelled from scratch in the Web Audio API — resonant lowpass, accent, slide. No samples, no libraries, no build step.</p>
+<header class="wordmark">
+  <h1>TB-303</h1>
+  <p>ACID SYNTHESIZER &middot; MODELLED IN WEB AUDIO &middot; NO SAMPLES &middot; NO LIBRARIES</p>
 </header>
 
 <main>
-  <section id="transport" aria-label="Transport">
-    <button id="play" type="button">▶ PLAY</button>
-    <label class="preset-label" for="preset">PATTERN</label>
-    <select id="preset"></select>
-    <button id="random" type="button">RANDOM</button>
-    <button id="clear" type="button">CLEAR</button>
-  </section>
+  <!-- the instrument: one milled-aluminium object -->
+  <section class="machine" aria-label="Synthesizer panel">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <span class="screw bl" aria-hidden="true"></span>
+    <span class="screw br" aria-hidden="true"></span>
 
-  <div class="fig"><b>FIG. 1</b> OUTPUT TRACE</div>
-  <canvas id="scope" aria-label="Oscilloscope" role="img"></canvas>
-
-  <section id="sequencer" aria-label="Step sequencer">
-    <div class="fig"><b>FIG. 2</b> STEP SEQUENCER — CLICK TO PAINT · RIGHT-CLICK ACCENT · SHIFT SLIDE</div>
-    <div id="roll" class="roll"></div>
-    <div id="accrow" class="steprow"></div>
-    <div id="sliderow" class="steprow"></div>
-  </section>
-
-  <section id="panel" aria-label="Synthesizer panel">
-    <div class="fig"><b>FIG. 3</b> CONTROL PANEL</div>
-    <div id="knobs" class="knobs"></div>
-    <div class="toggles">
-      <button id="wave" class="toggle" type="button">WAVE: SAW</button>
-      <button id="sub" class="toggle" type="button">SUB: OFF</button>
+    <div class="brandrow">
+      <div class="switches">
+        <button id="wavebtn" class="pbtn" type="button" aria-pressed="false">
+          <i class="led"></i><span class="blab">WAVE <b id="wavetext">SAW</b></span>
+        </button>
+        <button id="subbtn" class="pbtn" type="button" aria-pressed="false">
+          <i class="led"></i><span class="blab">SUB</span>
+        </button>
+      </div>
+      <div class="brand">ACID&nbsp;BASS&nbsp;LINE</div>
+      <button id="runstop" class="pbtn run" type="button" aria-pressed="false">
+        <i class="led"></i><span class="blab">RUN / STOP</span>
+      </button>
     </div>
+
+    <div class="toprow" id="topknobs" aria-label="Voice controls"></div>
+
+    <div class="midrow">
+      <div class="bigk" id="tempoknob" aria-label="Tempo"></div>
+      <div class="scopewin">
+        <canvas id="scope" role="img" aria-label="Output trace"></canvas>
+        <span class="glass" aria-hidden="true"></span>
+      </div>
+      <div class="bigk" id="volumeknob" aria-label="Volume"></div>
+    </div>
+
+    <div class="stepstrip" id="steps" aria-label="Step sequencer"></div>
+  </section>
+
+  <!-- the pattern editor: dark glass, second object in the same language -->
+  <section class="editor" aria-label="Pattern editor">
+    <div class="editorhead">
+      <label class="elabel" for="preset">PATTERN</label>
+      <select id="preset"></select>
+      <button id="random" class="ebtn" type="button">RANDOM</button>
+      <button id="clear" class="ebtn" type="button">CLEAR</button>
+      <span class="ehint">click paint &middot; right-click accent &middot; shift slide</span>
+    </div>
+    <div id="roll" class="roll"></div>
+    <div id="keys" class="keys" aria-label="Live keyboard"></div>
   </section>
 
   <footer>
     <p id="hints">
-      <b>click</b> place note · <b>drag</b> paint · <b>right-click</b> accent ·
-      <b>shift+click</b> slide · <b>space</b> play/stop ·
-      <b>a…'</b> live notes · <b>z/x</b> octave · <b>shift+key</b> accent
+      <b>space</b> run/stop &middot; <b>a…'</b> live notes &middot; <b>z/x</b> octave &middot;
+      <b>shift+key</b> accent &middot; knobs: drag or scroll, double-click resets
     </p>
     <p class="credit">Built by a local model — part of the <a href="../">qwen4</a> demo collection</p>
   </footer>
