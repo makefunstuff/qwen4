@@ -16,3 +16,13 @@ Live at **https://makefunstuff.github.io/qwen4/**
   molecules in three.js: eight virus particles and five molecules, every one built procedurally
   from geometry (no downloads, no photographs), set in an old plate-book style. See
   [`molecules/README.md`](./molecules/README.md) for the construction notes.
+- **[Peckish — fast-food landing](./fastfood/)** — editorial counter-card design for a fried-chicken
+  chain: paper-and-ink layout, menu board with a clickable tray slip, counter hours, and a
+  "first hundred" promo. Single-file CSS/JS, no dependencies.
+- **[Coldline — IoT dashboard](./iot/)** — a cold-chain dispatch board: twelve simulated probes,
+  live traces on graph paper, threshold alerts, a paper-trail log, and acknowledge/mute controls.
+- **[Backlog — retro-games marketplace](./retro/)** — graded retro games and consoles at marked
+  market prices: filterable catalog, condition stamps, a cart, and a sell-us estimator.
+- **[The Pass — food-critics portal](./thepass/)** — a journal for people who eat restaurant food
+  for a living: lead review with drop cap and rubric, filterable review index, article swap,
+  house rules, and the critics' beats.

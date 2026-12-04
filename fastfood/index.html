@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PECKISH — fried chicken, served at the counter</title>
+<meta name="description" content="Two counters. One sauce. Fried chicken dredged to order, sold by the breast or the whole bird.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f4e9d3'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c93a22' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23c93a22'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__run">
+    <span>COUNTER NO. 1 — NOW OPEN AT RIVERSIDE MARKET HALL, STALL 14</span><span>·</span>
+    <span>FIRST ONE HUNDRED GET THE DIP FLIGHT FREE</span><span>·</span>
+    <span>DREDGED TO ORDER, FRIED IN PEANUT OIL, SAUCED IN-HOUSE</span><span>·</span>
+    <span>COUNTER NO. 2 OPENS IN SPRING</span><span>·</span>
+    <span>COUNTER NO. 1 — NOW OPEN AT RIVERSIDE MARKET HALL, STALL 14</span><span>·</span>
+    <span>FIRST ONE HUNDRED GET THE DIP FLIGHT FREE</span><span>·</span>
+    <span>DREDGED TO ORDER, FRIED IN PEANUT OIL, SAUCED IN-HOUSE</span><span>·</span>
+    <span>COUNTER NO. 2 OPENS IN SPRING</span><span>·</span>
+  </div>
+</div>
+
+<header class="masthead">
+  <a class="word" href="#top">PECKISH<span class="word-dot">*</span></a>
+  <nav class="nav">
+    <a href="#board">The board</a>
+    <a href="#bird">The bird</a>
+    <a href="#counters">Counters</a>
+    <a class="nav-cta" href="#board" data-scroll-order>Build a tray</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <p class="eyebrow">Est. the winter of 2026 · chicken counter · two counters, one sauce</p>
+    <h1 class="hero-title">Fried chicken,<br><em>served at the</em><br>counter.</h1>
+    <p class="hero-sub">We dredge the chicken to order, fry it in peanut oil, and sauce it in-house.
+      No warming rails, no heat-lamps, no foam clamshells. You wait nine minutes.
+      You eat it standing up, or you don’t.</p>
+    <div class="hero-cta">
+      <a class="btn btn--solid" href="#board">See the board</a>
+      <a class="btn" href="#counters">Find a counter</a>
+    </div>
+
+    <figure class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 320 260" role="img" aria-label="Illustration of the house chicken sandwich">
+        <defs>
+          <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#8a4a17" stroke-width="1.4" opacity=".55"/>
+          </pattern>
+        </defs>
+        <g transform="rotate(-3 160 140)">
+          <!-- top bun -->
+          <path d="M34 118 Q34 34 160 34 Q286 34 286 118 Z" fill="#e2a558"/>
+          <path d="M34 118 Q34 34 160 34 Q286 34 286 118 Z" fill="url(#hatch)" opacity=".18"/>
+          <g fill="#f6e3bd">
+            <ellipse cx="110" cy="70" rx="7" ry="3.4" transform="rotate(-18 110 70)"/>
+            <ellipse cx="160" cy="56" rx="7" ry="3.4"/>
+            <ellipse cx="212" cy="72" rx="7" ry="3.4" transform="rotate(16 212 72)"/>
+            <ellipse cx="86" cy="96" rx="7" ry="3.4" transform="rotate(-8 86 96)"/>
+            <ellipse cx="238" cy="98" rx="7" ry="3.4" transform="rotate(10 238 98)"/>
+          </g>
+          <!-- sauce drip -->
+          <path d="M40 118 h240 v10 q-14 14 -28 0 q-12 16 -26 2 q-14 14 -28 0 q-12 15 -26 1 q-14 13 -28 -1 q-12 14 -26 0 q-14 12 -28 -2 q-13 13 -26 -1 q-12 12 -24 0 Z" fill="#c93a22"/>
+          <!-- lettuce -->
+          <path d="M28 132 l16 -14 l14 11 l16 -14 l14 11 l16 -14 l14 11 l16 -14 l14 11 l16 -14 l14 11 l16 -14 l14 11 l16 -14 l14 11 l16 -14 l14 11 l14 -8 v22 H28 Z" fill="#7c8f3f"/>
+          <!-- chicken cutlet -->
+          <path d="M26 196 q-10 -20 16 -26 q34 -10 78 -6 q48 -8 100 0 q46 -4 68 8 q18 10 6 24 Z" fill="#c87f35"/>
+          <path d="M26 196 q-10 -20 16 -26 q34 -10 78 -6 q48 -8 100 0 q46 -4 68 8 q18 10 6 24 Z" fill="url(#hatch)" opacity=".5"/>
+          <!-- bottom bun -->
+          <rect x="30" y="194" width="260" height="30" rx="15" fill="#d89b54"/>
+          <rect x="30" y="212" width="260" height="12" rx="6" fill="#b97f3e" opacity=".5"/>
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="board" id="board">
+    <div class="board-head">
+      <h2 class="sec-title">The board</h2>
+      <p class="sec-note">Tap anything on the board to start a tray. Prices are honest; the tray is a demo — nothing gets sent anywhere.</p>
+    </div>
+
+    <div class="board-grid">
+      <ol class="menu" id="menu">
+        <li class="dish" data-price="9.50" data-name="The Original">
+          <span class="dish-no">01</span>
+          <span class="dish-body">
+            <span class="dish-name">The Original</span>
+            <span class="dish-desc">One breast, buttermilk-brined, dredged, fried. House pickle, house sauce, soft bun.</span>
+          </span>
+          <span class="dish-price">9.50</span>
+        </li>
+        <li class="dish" data-price="14.00" data-name="The Double Peck">
+          <span class="dish-no">02</span>
+          <span class="dish-body">
+            <span class="dish-name">The Double Peck</span>
+            <span class="dish-desc">Two breasts, hot sauce lacquered, slaw in the bun. A napkin’s worth your business.</span>
+          </span>
+          <span class="dish-price">14.00</span>
+        </li>
+        <li class="dish" data-price="11.00" data-name="Tenderloin Three">
+          <span class="dish-no">03</span>
+          <span class="dish-body">
+            <span class="dish-name">Tenderloin Three</span>
+            <span class="dish-desc">Three tenders, two dips of your choosing, salted skin on the side.</span>
+          </span>
+          <span class="dish-price">11.00</span>
+        </li>
+        <li class="dish" data-price="6.00" data-name="The Dip Flight">
+          <span class="dish-no">04</span>
+          <span class="dish-body">
+            <span class="dish-name">The Dip Flight</span>
+            <span class="dish-desc">House sauce, burnt-honey, bird salt. First hundred: free with any tray.</span>
+          </span>
+          <span class="dish-price">6.00</span>
+        </li>
+        <li class="dish" data-price="5.00" data-name="Crackling Cup">
+          <span class="dish-no">05</span>
+          <span class="dish-body">
+            <span class="dish-name">Crackling Cup</span>
+            <span class="dish-desc">Fried skin, salted, scraped off the bird while it fries. Gone in an hour daily.</span>
+          </span>
+          <span class="dish-price">5.00</span>
+        </li>
+        <li class="dish" data-price="4.00" data-name="Slaw, Cupped">
+          <span class="dish-no">06</span>
+          <span class="dish-body">
+            <span class="dish-name">Slaw, cupped</span>
+            <span class="dish-desc">Buttermilk, celery seed, a whisper of pickle.</span>
+          </span>
+          <span class="dish-price">4.00</span>
+        </li>
+        <li class="dish" data-price="3.50" data-name="Brined Cucumber">
+          <span class="dish-no">07</span>
+          <span class="dish-body">
+            <span class="dish-name">Brined cucumber</span>
+            <span class="dish-desc">Three days in the fridge, twice.</span>
+          </span>
+          <span class="dish-price">3.50</span>
+        </li>
+        <li class="dish" data-price="3.00" data-name="Birch Beer, canned">
+          <span class="dish-no">08</span>
+          <span class="dish-body">
+            <span class="dish-name">Birch beer, canned</span>
+            <span class="dish-desc">Cold. That’s the whole preparation.</span>
+          </span>
+          <span class="dish-price">3.00</span>
+        </li>
+      </ol>
+
+      <aside class="tray" aria-label="Your tray">
+        <h3 class="tray-title">Your tray</h3>
+        <ul class="tray-list" id="tray-list">
+          <li class="tray-empty" id="tray-empty">Nothing yet. The board is right there.</li>
+        </ul>
+        <label class="tray-perio" id="tray-perio-wrap" hidden>
+          <input type="checkbox" id="tray-perio">
+          <span>I’m one of the first hundred — comp the dip flight.</span>
+        </label>
+        <div class="tray-total">
+          <span>Tray total</span>
+          <output id="tray-total">0.00</output>
+        </div>
+        <button class="btn btn--solid tray-send" id="tray-send" type="button" disabled>Send it</button>
+        <p class="tray-fine">Demo tray. No order is real; we just like the sound of your voice.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="bird" id="bird">
+    <h2 class="sec-title">The bird</h2>
+    <div class="bird-grid">
+      <article class="fact">
+        <h3>Brined, not injected.</h3>
+        <p>Every bird spends twenty-four hours in buttermilk, salt, and a handful of
+          pickling spice. There’s no machine that does that. There’s a schedule, and a night shift.</p>
+      </article>
+      <article class="fact">
+        <h3>Dredged to order.</h3>
+        <p>The dredge station runs all day: flour, cornstarch, bird spice, a bath of the brine it
+          came in. Nothing waits under a heat lamp longer than the nine minutes it takes to fry.</p>
+      </article>
+      <article class="fact">
+        <h3>Sauce, in-house.</h3>
+        <p>House sauce is fermented chili and brown sugar, rested overnight. Burnt-honey is burned
+          on purpose. Bird salt is what’s left on the fry basket, and we bag it.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="counters" id="counters">
+    <h2 class="sec-title">Counters</h2>
+    <div class="counter-grid">
+      <article class="counter counter--open">
+        <p class="counter-tag">Open now</p>
+        <h3>Counter No. 1</h3>
+        <p class="counter-addr">Riverside Market Hall — stall 14, east door.</p>
+        <dl class="counter-hours">
+          <div><dt>Tue — Thu</dt><dd>11:30 – 20:00</dd></div>
+          <div><dt>Fri — Sun</dt><dd>11:30 – 21:00</dd></div>
+          <div><dt>Mon</dt><dd>Frying, i.e. closed</dd></div>
+        </dl>
+        <p class="counter-note">Card only, and the line moves faster than you’d think.</p>
+      </article>
+      <article class="counter counter--soon">
+        <p class="counter-tag">Opening in spring</p>
+        <h3>Counter No. 2</h3>
+        <p class="counter-addr">Location to be screamed at. Join the list and we’ll shout.</p>
+        <form class="counter-list" id="counter-list">
+          <label for="counter-email">Email</label>
+          <div class="counter-list-row">
+            <input id="counter-email" type="email" required placeholder="you@somewhere.c">
+            <button class="btn btn--solid" type="submit">Add me</button>
+          </div>
+        </form>
+        <p class="counter-list-done" id="counter-list-done" hidden>On the list. We’ll scream when the second opens.</p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="foot-word">PECKISH<span>*</span></p>
+  <p class="foot-line">Fried chicken, served at the counter. A design demonstration — no real chicken was fried.</p>
+  <p class="foot-fine">Allergens: yes, the fry shared. Gluten: the bun and the dredge. Patience: included.</p>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

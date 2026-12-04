@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COLDLINE — cold-chain dispatch board</title>
+<meta name="description" content="Cold-chain telemetry dispatch board: temperature, door and humidity probes across twelve zones, with a paper-trail log and live traces.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2f4f0'/%3E%3Cpath d='M2 24h28' stroke='%2322304a' stroke-width='2'/%3E%3Cpath d='M4 24 L12 10 L18 18 L28 4' stroke='%23c2401f' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="sheet">
+
+  <header class="head">
+    <div class="head-brand">
+      <h1 class="brand">COLDLINE</h1>
+      <p class="brand-sub">cold-chain telemetry · dispatch board · zone group east</p>
+    </div>
+    <div class="head-meta">
+      <p class="meta-line"><span>board</span> E-1 / rev 7</p>
+      <p class="meta-line"><span>shift</span> <b id="shift">—</b></p>
+      <p class="meta-line"><span>clock</span> <b id="clock">--:--:--</b></p>
+      <p class="meta-line meta-line--stamp" id="board-state">ALL ZONES QUIET</p>
+    </div>
+  </header>
+
+  <section class="strip" aria-label="board summary">
+    <div class="strip-cell"><b id="sum-probes">12</b><span>probes reporting</span></div>
+    <div class="strip-cell"><b id="sum-ok">12</b><span>in band</span></div>
+    <div class="strip-cell"><b id="sum-warn">0</b><span>near edge</span></div>
+    <div class="strip-cell"><b id="sum-alert">0</b><span>in alert</span></div>
+    <div class="strip-cell"><b id="sum-open">0</b><span>doors open</span></div>
+    <div class="strip-cell strip-cell--note">bands: 0.0 – 4.0 °C · door closed = home</div>
+  </section>
+
+  <main class="grid">
+
+    <section class="zones" aria-label="zone probes">
+      <h2 class="sec-title">Zone probes <small>tap a probe to trace it</small></h2>
+      <div class="zone-grid" id="zone-grid"><!-- probes injected by app.js --></div>
+    </section>
+
+    <aside class="trace-panel" aria-label="selected probe trace">
+      <h2 class="sec-title">Trace <small id="trace-zone">— select a probe</small></h2>
+      <div class="trace-frame">
+        <svg id="trace-svg" viewBox="0 0 640 260" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <pattern id="graphpaper" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M20 0H0 20" fill="none" stroke="#cfd8d2" stroke-width=".6"/>
+              <path d="M0 0V20" fill="none" stroke="#cfd8d2" stroke-width=".6"/>
+            </pattern>
+          </defs>
+          <rect width="640" height="260" fill="url(#graphpaper)"/>
+          <line x1="0" y1="97" x2="640" y2="97" class="band-edge"/>
+          <line x1="0" y1="194" x2="640" y2="194" class="band-edge"/>
+          <path id="trace-path" d="" class="trace-line"/>
+          <circle id="trace-dot" r="4" class="trace-dot" cx="0" cy="0"/>
+        </svg>
+        <div class="trace-scale"><span id="scale-hi">+8°</span><span id="scale-mid">+4°</span><span id="scale-lo">0°</span></div>
+      </div>
+      <dl class="trace-read">
+        <div><dt>now</dt><dd id="tr-now">—</dd></div>
+        <div><dt>24 h min</dt><dd id="tr-min">—</dd></div>
+        <div><dt>24 h max</dt><dd id="tr-max">—</dd></div>
+        <div><dt>door</dt><dd id="tr-door">—</dd></div>
+        <div><dt>battery</dt><dd id="tr-batt">—</dd></div>
+        <div><dt>last report</dt><dd id="tr-ago">—</dd></div>
+      </dl>
+      <div class="trace-actions">
+        <button type="button" class="btn" id="btn-ack" disabled>acknowledge</button>
+        <button type="button" class="btn" id="btn-mute" aria-pressed="false">mute board</button>
+      </div>
+    </aside>
+
+    <section class="log" aria-label="paper trail">
+      <h2 class="sec-title">Paper trail <small>most recent at the top</small></h2>
+      <ol class="log-list" id="log-list">
+        <li class="log-empty">no entries yet — the board is quiet.</li>
+      </ol>
+    </section>
+
+    <footer class="foot-note">
+      <p>COLDLINE dispatch board — a design demonstration. All probes are simulated in your browser; no refrigeration was harmed.</p>
+    </footer>
+
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
