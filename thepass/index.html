@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE PASS — a journal for people who eat restaurant food for a living</title>
+<meta name="description" content="The Pass: reviews, rubrics and rules for critics who pay their own way. An issue a month, written at the tables.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2321201b'/%3E%3Cpath d='M8 24h16M10 24V10h12v14' stroke='%23f3f1e9' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Archivo:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+--paper:#f3f1e9;
+--card:#fafaf4;
+--ink:#21201b;
+--soft:#6d6a5e;
+--hair:#d9d5c6;
+--ox:#7a2e2e;
+--olive:#6b6b3a;
+--serif:"Newsreader",Georgia,"Times New Roman",serif;
+--disp:"Archivo","Helvetica Neue",Arial,sans-serif;
+--mono:"IBM Plex Mono","Courier New",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased}
+::selection{background:var(--ox);color:var(--paper)}
+/* masthead */
+.mast{max-width:1100px;margin:0 auto;padding:26px clamp(16px,4vw,40px) 0}
+.mast-top{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;font-family:var(--disp);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);border-bottom:1px solid var(--ink);padding-bottom:8px}
+.mast-word{font-family:var(--serif);font-size:clamp(44px,8vw,96px);font-weight:600;letter-spacing:.02em;line-height:1;text-align:center;padding:18px 0 10px;border-bottom:3px double var(--ink)}
+.mast-word em{font-style:italic;color:var(--ox)}
+.mast-nav{display:flex;justify-content:center;gap:clamp(14px,3vw,34px);font-family:var(--disp);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:10px 0;border-bottom:1px solid var(--ink)}
+.mast-nav a{color:var(--ink);text-decoration:none}
+.mast-nav a:hover{color:var(--ox)}
+/* lead review */
+.lead{max-width:1100px;margin:0 auto;padding:clamp(26px,4vw,50px)clamp(16px,4vw,40px);display:grid;grid-template-columns:minmax(0,7fr)minmax(0,3fr);gap:clamp(20px,4vw,50px)}
+.kicker{font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ox);grid-column:1/-1}
+.lead-title{font-size:clamp(30px,4.4vw,54px);font-weight:600;line-height:1.02;letter-spacing:-.01em;margin:8px 0 6px}
+.lead-title em{font-style:italic}
+.byline{font-family:var(--disp);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:18px}
+.lead-body{grid-column:1;columns:2;column-gap:34px;font-size:16.5px;line-height:1.62}
+.lead-body p{margin-bottom:12px;break-inside:avoid}
+.lead-body p:first-of-type::first-letter{font-size:3.4em;line-height:.8;float:left;padding:4px 8px 0 0;font-weight:600;color:var(--ox)}
+.rubric{grid-column:2;align-self:start;border:1.5px solid var(--ink);background:var(--card);padding:18px;font-family:var(--disp)}
+.rubric h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px}
+.rubric dl{display:grid;gap:9px}
+.rubric div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+.rubric dt{color:var(--soft)}
+.rubric dd{font-size:15px;letter-spacing:.14em}
+.verdict{margin-top:14px;border-top:1px solid var(--hair);padding-top:10px;font-style:italic;font-size:15px}
+.verdict b{font-style:normal;font-family:var(--disp);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ox);display:block;margin-bottom:3px}
+/* index & article */
+.index{max-width:1100px;margin:0 auto;padding:0 clamp(16px,4vw,40px)clamp(30px,4vw,50px)}
+.index-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;border-top:3px double var(--ink);padding-top:14px;margin-bottom:6px}
+.index-head h2{font-family:var(--disp);font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.fchip{font-family:var(--disp);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ink);background:none;color:var(--ink);padding:5px 10px;cursor:pointer}
+.fchip:hover{background:var(--ink);color:var(--paper)}
+.fchip--on{background:var(--ox);border-color:var(--ox);color:var(--paper)}
+.rev-list{list-style:none}
+.rev-row{display:grid;grid-template-columns:1fr auto auto;gap:8px 18px;align-items:baseline;padding:15px 4px;border-bottom:1px solid var(--hair);cursor:pointer}
+.rev-row:hover{background:var(--card)}
+.rev-row h3{font-size:clamp(17px,2vw,22px);font-weight:600}
+.rev-row .venue{font-family:var(--disp);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-top:3px}
+.rev-score{font-family:var(--mono);font-size:14px;font-weight:600}
+.rev-critic{font-family:var(--disp);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.article{max-width:760px;margin:0 auto;padding:clamp(26px,4vw,50px)clamp(16px,4vw,40px)}
+.article[hidden]{display:none}
+.back{font-family:var(--disp);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ox);background:none;border:none;cursor:pointer;padding:0;margin-bottom:20px}
+.article h2{font-size:clamp(28px,4vw,46px);font-weight:600;line-height:1.05;margin:6px 0}
+.article h2 em{font-style:italic}
+.article .byline{margin-bottom:20px}
+.article-body{font-size:17px;line-height:1.65}
+.article-body p{margin-bottom:13px}
+.article-body p:first-of-type::first-letter{font-size:3.2em;line-height:.8;float:left;padding:4px 8px 0 0;font-weight:600;color:var(--ox)}
+.article .rubric{margin-top:22px;max-width:340px}
+.rules{background:var(--ink);color:var(--paper);padding:clamp(30px,4vw,54px)clamp(16px,4vw,40px)}
+.rules-in{max-width:1100px;margin:0 auto}
+.rules h2{font-family:var(--disp);font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--paper);border-bottom:1px solid #55504a;padding-bottom:10px;margin-bottom:18px}
+.rules ol{list-style:none;columns:2;column-gap:40px;font-size:15.5px;line-height:1.6}
+.rules li{margin-bottom:12px;break-inside:avoid;padding-left:26px;position:relative}
+.rules li::before{content:"§";position:absolute;left:0;color:#c9a24a}
+.critics{max-width:1100px;margin:0 auto;padding:clamp(30px,4vw,50px)clamp(16px,4vw,40px);display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.critic h3{font-size:18px;font-weight:600}
+.critic .beat{font-family:var(--disp);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ox);margin:3px 0 8px}
+.critic p{font-size:14px;line-height:1.55;color:var(--soft)}
+.foot{border-top:3px double var(--ink);max-width:1100px;margin:0 auto;padding:22px clamp(16px,4vw,40px)40px;font-family:var(--disp);font-size:12px;color:var(--soft);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.foot a{color:var(--ox)}
+@media(max-width:900px){
+.lead{grid-template-columns:1fr}
+.lead-body{columns:1}
+.rubric{grid-column:1}
+.cirics{grid-template-columns:1fr 1fr}
+.rules ol{columns:1}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+<div class="mast-top"><span>Vol. IV · No. 12</span><span>December 2026 · printed at the table</span><span>Eaters welcome</span></div>
+<h1 class="mast-word">The <em>Pass</em></h1>
+<nav class="mast-nav">
+<a href="#lead">This issue</a>
+<a href="#index">Index</a>
+<a href="#rules">The rubric</a>
+<a href="#critics">Critics</a>
+<a href="#foot">Write to us</a>
+</nav>
+</header>
+
+<main>
+<section class="lead" id="lead">
+<p class="kicker">This issue's lead · Ramen, Dockside</p>
+<h2 class="lead-title">The broth that <em>kept the city</em></h2>
+<p class="byline">Review and photograph by M. Okafor · Kamashi, 14 Wharf Lane · opened Tuesday, no bookings</p>
+<div class="lead-body">
+<p>The room seats fourteen, which is the kind of number a ramen counter wants to hear about: close, hot, and forgiving of the elbows you will inevitably give someone. Kamashi does not pretend to be anything else. The broth does the talking, and the broth has been saying the same thing for six years: pork, but cooked twice — first in the bones until they give up, then in the aromatics until they give up something better.</p>
+<p>You order at the counter, you pay at the counter, and the bowl arrives in the time it takes to change your mind about waiting. The noodles are made next to the pot, cut short, and dropped raw; they land with a bite that has not yet met the broth, and for ninety seconds the two things eat separately. That separation is the point. Eat it together and you have just another bowl.</p>
+<p>The tare is the argument: red, vinegar-sharp, the kind of salt that makes you order the second bowl and then resent yourself for it. The egg comes cured rather than stewed, which is correct. The chashu is braised until it spoons apart under no pressure at all. There is no garnish theater — no foam, no gold leaf, no truffle oil apologizing for the broth — and that restraint is the most expensive thing on the plate.</p>
+</div>
+<aside class="rubric">
+<h3>The rubric</h3>
+<dl>
+<div><dt>Broth</dt><dd>● ● ● ● ●</dd></div>
+<div><dt>Noodles</dt><dd>● ● ● ● ◐</dd></div>
+<div><dt>Toppings</dt><dd>● ● ● ● ○</dd></div>
+<div><dt>Room</dt><dd>● ● ● ○ ○</dd></div>
+<div><dt>Welcome</dt><dd>● ● ● ● ●</dd></div>
+</dl>
+<p class="verdict"><b>Verdict</b>Worth the trip. Bring a friend you can forgive a bowl with.</p>
+</aside>
+</section>
+<section class="index" id="index">
+<div class="index-head">
+<h2>The index, December</h2>
+<div class="filters" id="filters"></div>
+</div>
+<ul class="rev-list" id="rev-list"></ul>
+</section>
+
+<section class="article" id="article" hidden>
+<button class="back" id="back" type="button">← back to the index</button>
+<p class="kicker" id="art-kicker"></p>
+<h2 id="art-title"></h2>
+<p class="byline" id="art-byline"></p>
+<div class="article-body" id="art-body"></div>
+<aside class="rubric">
+<h3>The rubric</h3>
+<dl id="art-rubric"></dl>
+<p class="verdict" id="art-verdict"></p>
+</aside>
+</section>
+
+<section class="rules" id="rules">
+<div class="rules-in">
+<h2>How we review</h2>
+<ol>
+<li>We pay our own way. Every meal is bought at list price, by the person writing about it. No comps, no "friends of the house."</li>
+<li>We come back anonymously. First visit is a review; second visit is the review. A place that performs only on Tuesdays does not get Tuesday's review.</li>
+<li>Scores are absolute, not relative. A four is a four whether it is a noodle house or a tasting menu; we do not curve for price bands.</li>
+<li>We print the rubric, not the star. Five marks, five reasons, in print — argue with the marks, not with the vibe.</li>
+<li>We revisit within the year. Menus change; so do opinions. Corrections run under the same masthead.</li>
+</ol>
+</div>
+</section>
+
+<section class="critics" id="critics">
+<article class="critic"><h3>M. Okafor</h3><p class="beat">noodles &amp; noodle houses</p><p>Six years of bowls; writes the lead. Believes broth is a place, not a temperature.</p></article>
+<article class="critic"><h3>D. Reyes</h3><p class="beat">bistros &amp; wine rooms</p><p>Covers the bistro beat and the sommelier's off hours. Writes in full sentences.</p></article>
+<article class="critic"><h3>J. Lindqvist</h3><p class="beat">pastry &amp; bake</p><p>Tests lamination before the ovens cool. Allergic to nothing, including croissants.</p></article>
+<article class="critic"><h3>A. Wu</h3><p class="beat">fires &amp; steakhouses</p><p>Grill side, char side, check side. Will evaluate the room before the ribeye.</p></article>
+</section>
+</main>
+
+<footer class="foot" id="foot">
+<span>The Pass — a journal for people who eat restaurant food for a living.</span>
+<span>Write to the editors: letters@thepass.example · A design demonstration; no real restaurants were harmed.</span>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
