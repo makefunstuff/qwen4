@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Play Archive — an arcade cabinet of ten game mechanics that changed how we play, from Pong to Among Us." />
+    <meta name="description" content="Play Archive — a working arcade cabinet of ten game mechanics that changed how we play, from Pong to Among Us." />
     <meta name="theme-color" content="#10131c" />
-    <title>Play Archive — An Arcade Table of Game Mechanics</title>
+    <title>Play Archive — An Arcade Cabinet of Game Mechanics</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -13,18 +13,12 @@
 
     <div class="cabinet">
       <header class="marquee">
-        <div class="marquee-left">
-          <span class="brand-mark" aria-hidden="true">PA</span>
+        <div class="bulbs bulbs-left" aria-hidden="true"></div>
+        <div class="marquee-center">
           <span class="marquee-title">PLAY ARCHIVE</span>
-        </div>
-        <div class="marquee-center" aria-hidden="true">
           <span class="coin-blink">INSERT COIN</span>
         </div>
-        <div class="marquee-right">
-          <span class="marquee-stat"><strong>10</strong> LEVELS</span>
-          <span class="marquee-stat"><strong>50+</strong> YEARS</span>
-          <button class="levels-button" id="level-select-toggle" type="button" aria-expanded="false" aria-controls="level-select">LEVELS</button>
-        </div>
+        <div class="bulbs bulbs-right" aria-hidden="true"></div>
       </header>
 
       <main class="stage">
@@ -34,7 +28,10 @@
               <span id="visual-label">MECHANIC 01</span>
               <span class="live-indicator"><i aria-hidden="true"></i> LIVE DIAGRAM</span>
             </div>
-            <canvas id="mechanic-canvas" width="900" height="560" aria-label="Animated diagram of the Pong reflex and rally mechanic"></canvas>
+            <div class="crt">
+              <canvas id="mechanic-canvas" width="900" height="560" aria-label="Animated diagram of the Pong reflex and rally mechanic"></canvas>
+              <div class="crt-shade" aria-hidden="true"></div>
+            </div>
             <div class="visual-caption">
               <span id="visual-caption">REFLEX / RALLY</span>
               <span id="visual-count">01 — 10</span>
@@ -62,19 +59,30 @@
           </article>
         </section>
 
-        <div class="hud">
-          <div class="decade-nav" role="group" aria-label="Filter mechanics by decade">
-            <button class="decade-button active" data-decade="all" type="button">ALL</button>
-            <button class="decade-button" data-decade="1970s" type="button">70s</button>
-            <button class="decade-button" data-decade="1980s" type="button">80s</button>
-            <button class="decade-button" data-decade="1990s" type="button">90s</button>
-            <button class="decade-button" data-decade="2000s" type="button">00s</button>
-            <button class="decade-button" data-decade="2010s" type="button">10s</button>
+        <div class="ctl-deck" aria-label="Controls">
+          <div class="dpad" role="group" aria-label="D-pad — change level">
+            <button class="dpad-btn dpad-left" id="dpad-left" type="button" aria-label="Previous level">◀</button>
+            <button class="dpad-btn dpad-up" id="dpad-up" type="button" aria-label="Previous level">▲</button>
+            <button class="dpad-btn dpad-down" id="dpad-down" type="button" aria-label="Next level">▼</button>
+            <button class="dpad-btn dpad-right" id="dpad-right" type="button" aria-label="Next level">▶</button>
           </div>
-          <button class="play-button" id="play-timeline" type="button" aria-pressed="false">
-            <span class="play-icon" id="play-icon" aria-hidden="true">▶</span>
-            <span id="play-label">PLAY TIMELINE</span>
-          </button>
+
+          <div class="lcd" aria-hidden="true">
+            <div class="lcd-row"><span class="lcd-label">LEVEL</span><span id="hud-level">01/10</span></div>
+            <div class="lcd-row"><span class="lcd-label">GAME</span><span id="hud-game">Pong</span></div>
+            <div class="lcd-row"><span class="lcd-label">YEAR</span><span id="hud-year">1972</span></div>
+          </div>
+
+          <div class="action-btns">
+            <button class="btn-a" id="play-timeline" type="button" aria-pressed="false">
+              <span class="btn-cap" id="play-icon" aria-hidden="true">▶</span>
+              <span class="btn-sub" id="play-label">PLAY</span>
+            </button>
+            <button class="btn-b" id="level-select-toggle" type="button" aria-expanded="false" aria-controls="level-select">
+              <span class="btn-cap" aria-hidden="true">▦</span>
+              <span class="btn-sub">LEVELS</span>
+            </button>
+          </div>
         </div>
 
         <div class="timeline-track" id="timeline-track" aria-label="Mechanic timeline">
@@ -95,6 +103,14 @@
             <input id="mechanic-search" type="search" placeholder="Search mechanics or games…" autocomplete="off" />
           </label>
         </div>
+        <div class="decade-nav decade-strip" role="group" aria-label="Filter mechanics by decade">
+          <button class="decade-button active" data-decade="all" type="button">ALL</button>
+          <button class="decade-button" data-decade="1970s" type="button">'70s</button>
+          <button class="decade-button" data-decade="1980s" type="button">'80s</button>
+          <button class="decade-button" data-decade="1990s" type="button">'90s</button>
+          <button class="decade-button" data-decade="2000s" type="button">'00s</button>
+          <button class="decade-button" data-decade="2010s" type="button">'10s</button>
+        </div>
         <div class="archive-toolbar">
           <span id="archive-count">10 mechanics</span>
           <span class="archive-hint">Click a level to jump to it <span aria-hidden="true">↗</span></span>
@@ -107,11 +123,11 @@
 
     <div class="start-overlay" id="start-overlay">
       <div class="start-card">
-        <p class="eyebrow">AN ARCADE TABLE OF PLAY</p>
+        <p class="eyebrow">AN ARCADE CABINET OF PLAY</p>
         <h1>TEN LESSONS<br />FROM THE<br /><span>ARCADE FLOOR</span></h1>
-        <p class="start-copy">Ten landmark game mechanics, five decades, one table. Pick a level — watch the diagram, read the shift, and press through the history of play.</p>
+        <p class="start-copy">Ten landmark game mechanics, five decades, one cabinet. Grab a level, watch the diagram, read the shift.</p>
         <button class="primary-button" id="start-button" type="button">INSERT COIN <span aria-hidden="true">▶</span></button>
-        <p class="start-hint">ARROWS — CHANGE LEVEL · SPACE — PLAY TIMELINE</p>
+        <p class="start-hint">D-PAD / ARROWS — LEVELS · A — TIMELINE · LEVELS BUTTON — ALL LEVELS</p>
       </div>
     </div>
 

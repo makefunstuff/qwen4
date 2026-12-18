@@ -225,6 +225,9 @@
   function updateDetail() {
     const mechanic = currentMechanic();
     $('#visual-label').textContent = `MECHANIC ${pad(state.selected + 1)}`;
+    $('#hud-level').textContent = `${pad(state.selected + 1)}/10`;
+    $('#hud-game').textContent = mechanic.game;
+    $('#hud-year').textContent = mechanic.year;
     $('#visual-caption').textContent = mechanic.caption;
     $('#visual-count').textContent = `${pad(state.selected + 1)} — 10`;
     $('#detail-year').textContent = mechanic.year;
@@ -283,6 +286,23 @@
     else closeLevelSelect();
   });
   levelClose.addEventListener('click', closeLevelSelect);
+  document.querySelectorAll('.bulbs').forEach((group) => {
+    for (let i = 0; i < 7; i += 1) {
+      const bulb = document.createElement('i');
+      bulb.style.animationDelay = `${(i % 3) * 0.35}s`;
+      group.appendChild(bulb);
+    }
+  });
+  const dpadLeft = document.querySelector('#dpad-left');
+  const dpadUp = document.querySelector('#dpad-up');
+  const dpadRight = document.querySelector('#dpad-right');
+  const dpadDown = document.querySelector('#dpad-down');
+  const goPrev = () => selectMechanic(state.selected - 1);
+  const goNext = () => selectMechanic(state.selected + 1);
+  dpadLeft.addEventListener('click', goPrev);
+  dpadUp.addEventListener('click', goPrev);
+  dpadRight.addEventListener('click', goNext);
+  dpadDown.addEventListener('click', goNext);
   startOverlay.querySelector('#start-button').addEventListener('click', () => {
     startOverlay.classList.add('hidden');
     state.playing = false;
@@ -325,7 +345,7 @@
     state.playing = true;
     elements.playButton.setAttribute('aria-pressed', 'true');
     elements.playIcon.textContent = 'Ⅱ';
-    elements.playLabel.textContent = 'Pause timeline';
+    elements.playLabel.textContent = 'PAUSE';
     resetPlaybackClock();
     state.progressFrame = requestAnimationFrame(progressLoop);
   }
@@ -335,7 +355,7 @@
     if (state.progressFrame) cancelAnimationFrame(state.progressFrame);
     elements.playButton.setAttribute('aria-pressed', 'false');
     elements.playIcon.textContent = '▶';
-    elements.playLabel.textContent = 'Play timeline';
+    elements.playLabel.textContent = 'PLAY';
     elements.progressBar.style.width = '0%';
   }
 
@@ -365,6 +385,23 @@
     else closeLevelSelect();
   });
   levelClose.addEventListener('click', closeLevelSelect);
+  document.querySelectorAll('.bulbs').forEach((group) => {
+    for (let i = 0; i < 7; i += 1) {
+      const bulb = document.createElement('i');
+      bulb.style.animationDelay = `${(i % 3) * 0.35}s`;
+      group.appendChild(bulb);
+    }
+  });
+  const dpadLeft = document.querySelector('#dpad-left');
+  const dpadUp = document.querySelector('#dpad-up');
+  const dpadRight = document.querySelector('#dpad-right');
+  const dpadDown = document.querySelector('#dpad-down');
+  const goPrev = () => selectMechanic(state.selected - 1);
+  const goNext = () => selectMechanic(state.selected + 1);
+  dpadLeft.addEventListener('click', goPrev);
+  dpadUp.addEventListener('click', goPrev);
+  dpadRight.addEventListener('click', goNext);
+  dpadDown.addEventListener('click', goNext);
   startOverlay.querySelector('#start-button').addEventListener('click', () => {
     startOverlay.classList.add('hidden');
     state.playing = false;
