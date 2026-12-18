@@ -289,6 +289,18 @@ input:focus-visible {
   line-height: 1.7;
 }
 
+.play-hint {
+  margin: 0;
+  padding: 8px 10px;
+  border: 2px dashed var(--accent);
+  background: rgba(0,0,0,0.25);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  flex-shrink: 0;
+}
+
 .detail-fact {
   padding: 11px 0;
   border-top: 3px solid var(--hard);

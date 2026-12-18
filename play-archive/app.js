@@ -151,10 +151,42 @@
     playing: false,
     playbackStartedAt: 0,
     progressFrame: null,
+    mode: 'attract',
+    game: null,
+    keys: new Set(),
   };
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (selector) => document.querySelector(selector);
+  const getGame = () => (window.PlayArchiveGames || {})[currentMechanic().scene] || null;
+
+  function enterPlay() {
+    const game = getGame();
+    if (!game) return;
+    state.mode = 'play';
+    state.keys.clear();
+    state.game = game.play();
+    elements.playButton.setAttribute('aria-pressed', 'true');
+    elements.playIcon.textContent = '■';
+    elements.playLabel.textContent = 'EXIT';
+    const playHint = document.getElementById('play-hint');
+    if (playHint) { playHint.hidden = false; playHint.textContent = `▶ ${game.hint} · ESC — exit`; }
+  }
+
+  function exitPlay() {
+    state.mode = 'attract';
+    state.game = null;
+    state.keys.clear();
+    elements.playButton.setAttribute('aria-pressed', 'false');
+    elements.playIcon.textContent = '▶';
+    elements.playLabel.textContent = 'PLAY';
+    const playHint = document.getElementById('play-hint');
+    if (playHint) playHint.hidden = true;
+  }
+
+  document.addEventListener('keydown', (event) => { state.keys.add(event.key.toLowerCase()); });
+  document.addEventListener('keyup', (event) => { state.keys.delete(event.key.toLowerCase()); });
+  window.addEventListener('blur', () => state.keys.clear());
   const elements = {
     timelineTrack: $('#timeline-track'),
     grid: $('#mechanic-grid'),
@@ -231,6 +263,15 @@
     document.documentElement.style.setProperty('--accent', mechanic.color);
     const ghost = document.getElementById('ghost-word');
     if (ghost) ghost.textContent = mechanic.game.toUpperCase();
+    const game = getGame();
+    const playHint = document.getElementById('play-hint');
+    if (state.mode === 'play' && game) {
+      state.game = game.play();
+      if (playHint) { playHint.hidden = false; playHint.textContent = `▶ ${game.hint} · ESC — exit`; }
+    } else {
+      state.game = null;
+      if (playHint) playHint.hidden = true;
+    }
     $('#visual-caption').textContent = mechanic.caption;
     $('#visual-count').textContent = `${pad(state.selected + 1)} — 10`;
     $('#detail-year').textContent = mechanic.year;
@@ -274,6 +315,7 @@
   const startOverlay = document.querySelector('#start-overlay');
 
   function openLevelSelect() {
+    if (state.mode === 'play') exitPlay();
     levelSelect.hidden = false;
     levelToggle.setAttribute('aria-expanded', 'true');
     levelSelect.querySelector('#mechanic-search').focus();
@@ -300,8 +342,8 @@
   const dpadUp = document.querySelector('#dpad-up');
   const dpadRight = document.querySelector('#dpad-right');
   const dpadDown = document.querySelector('#dpad-down');
-  const goPrev = () => selectMechanic(state.selected - 1);
-  const goNext = () => selectMechanic(state.selected + 1);
+  const goPrev = () => { if (state.mode === 'play') exitPlay(); selectMechanic(state.selected - 1); };
+  const goNext = () => { if (state.mode === 'play') exitPlay(); selectMechanic(state.selected + 1); };
   dpadLeft.addEventListener('click', goPrev);
   dpadUp.addEventListener('click', goPrev);
   dpadRight.addEventListener('click', goNext);
@@ -313,6 +355,7 @@
 
   if (window.location.search.includes('no-start')) startOverlay.classList.add('hidden');
   if (window.location.search.includes('levels')) openLevelSelect();
+  if (window.location.search.includes('play')) enterPlay();
   const deepLinkLevel = new URLSearchParams(window.location.search).get('level');
   if (deepLinkLevel) {
     const target = mechanics.findIndex((_, index) => index === Number(deepLinkLevel) - 1);
@@ -378,6 +421,7 @@
   const startOverlay = document.querySelector('#start-overlay');
 
   function openLevelSelect() {
+    if (state.mode === 'play') exitPlay();
     levelSelect.hidden = false;
     levelToggle.setAttribute('aria-expanded', 'true');
     levelSelect.querySelector('#mechanic-search').focus();
@@ -404,8 +448,8 @@
   const dpadUp = document.querySelector('#dpad-up');
   const dpadRight = document.querySelector('#dpad-right');
   const dpadDown = document.querySelector('#dpad-down');
-  const goPrev = () => selectMechanic(state.selected - 1);
-  const goNext = () => selectMechanic(state.selected + 1);
+  const goPrev = () => { if (state.mode === 'play') exitPlay(); selectMechanic(state.selected - 1); };
+  const goNext = () => { if (state.mode === 'play') exitPlay(); selectMechanic(state.selected + 1); };
   dpadLeft.addEventListener('click', goPrev);
   dpadUp.addEventListener('click', goPrev);
   dpadRight.addEventListener('click', goNext);
@@ -417,6 +461,7 @@
 
   if (window.location.search.includes('no-start')) startOverlay.classList.add('hidden');
   if (window.location.search.includes('levels')) openLevelSelect();
+  if (window.location.search.includes('play')) enterPlay();
   const deepLinkLevel = new URLSearchParams(window.location.search).get('level');
   if (deepLinkLevel) {
     const target = mechanics.findIndex((_, index) => index === Number(deepLinkLevel) - 1);
@@ -430,15 +475,34 @@
     state.query = event.target.value.trim().toLowerCase();
     renderGrid();
   });
-  elements.playButton.addEventListener('click', togglePlayback);
-  $('#previous-mechanic').addEventListener('click', () => selectMechanic(state.selected - 1));
-  $('#next-mechanic').addEventListener('click', () => selectMechanic(state.selected + 1));
+  elements.playButton.addEventListener('click', () => {
+    if (state.mode === 'play') exitPlay();
+    else enterPlay();
+  });
+  $('#previous-mechanic').addEventListener('click', () => goPrev());
+  $('#next-mechanic').addEventListener('click', () => goNext());
 
   document.addEventListener('keydown', (event) => {
     const tag = event.target.tagName;
     if (event.key === 'Escape' && !levelSelect.hidden) {
       event.preventDefault();
       closeLevelSelect();
+      return;
+    }
+    const game = getGame();
+    if (state.mode === 'play') {
+      if (event.key === 'Escape' || event.key === 'Backspace') {
+        event.preventDefault();
+        exitPlay();
+        return;
+      }
+      if (game) {
+        const consumed = game.handleKey(state.game, event);
+        if (consumed && state.game && (state.game.over || state.game.won || state.game.result) && (event.key === 'Enter' || event.key === ' ')) {
+          state.game = game.play();
+        }
+        if (consumed) event.preventDefault();
+      }
       return;
     }
     const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
@@ -455,8 +519,20 @@
     }
   });
 
-  // The diagrams are intentionally small, animated editorial sketches rather than game reproductions.
   const canvas = elements.canvas;
+  canvas.addEventListener('click', (event) => {
+    if (state.mode !== 'play' || !state.game) return;
+    const game = getGame();
+    if (!game || !game.handleClick) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    const consumed = game.handleClick(state.game, x, y);
+    if (consumed && state.game && (state.game.over || state.game.won || state.game.result)) {
+      state.game = game.play();
+    }
+  });
+
   const ctx = canvas.getContext('2d');
   let canvasWidth = 900;
   let canvasHeight = 560;
@@ -815,15 +891,30 @@
   function drawFrame(now) {
     if (!ctx) return;
     const mechanic = currentMechanic();
+    window.__accent = mechanic.color;
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+    if (state.mode === 'play' && state.game) {
+      const game = getGame();
+      if (game) {
+        game.draw(ctx, state.game, canvasWidth, canvasHeight, now / 1000);
+        return;
+      }
+    }
     drawBackground(ctx, canvasWidth, canvasHeight, mechanic.color);
     const scene = scenes[mechanic.scene] || drawPong;
     scene(ctx, canvasWidth, canvasHeight, now / 1000, mechanic);
   }
 
+  let lastFrameTime = 0;
   function animateCanvas(now) {
+    const dt = lastFrameTime ? Math.min(0.05, (now - lastFrameTime) / 1000) : 0.016;
+    lastFrameTime = now;
+    if (state.mode === 'play' && state.game) {
+      const game = getGame();
+      if (game) game.update(state.game, dt, state.keys);
+    }
     drawFrame(now);
-    if (!reduceMotion) requestAnimationFrame(animateCanvas);
+    if (!reduceMotion || state.mode === 'play') requestAnimationFrame(animateCanvas);
   }
 
   renderTimeline();
