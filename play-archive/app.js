@@ -156,6 +156,9 @@
   const ERA_RGB = {};
   Object.keys(ERAS).forEach((era) => { ERA_RGB[era] = hexToRgb(ERAS[era]); });
 
+  const GAMES = window.PlayArchiveGames || {};
+  const toyHint = (mechanic) => mechanic.play || (GAMES[mechanic.scene] && GAMES[mechanic.scene].hint) || 'REACTS TO YOUR CURSOR';
+
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
   const $ = (selector) => document.querySelector(selector);
@@ -198,7 +201,7 @@
       <div class="room-toy">
         <div class="toy-frame">
           <canvas class="toy-canvas" width="900" height="560" aria-label="Animated diagram of ${mechanic.title} from ${mechanic.game}"></canvas>
-          <span class="toy-tag">${mechanic.play || 'REACTS TO YOUR CURSOR'}</span>
+          <span class="toy-tag">${toyHint(mechanic)}</span>
         </div>
       </div>
       <div class="room-copy">
@@ -245,6 +248,28 @@
 
   let roomWidth = 1;
   let eraKey = '';
+  const heldKeys = new Set();
+
+  function activeRoom() {
+    return rooms[Math.round(clamp(state.pos, 0, LAST))];
+  }
+
+  function roomIsEngaged() {
+    const room = activeRoom();
+    if (!room || !pointer.inside) return false;
+    const rect = room.canvas.getBoundingClientRect();
+    return pointer.x >= rect.left && pointer.x <= rect.right &&
+      pointer.y >= rect.top && pointer.y <= rect.bottom;
+  }
+
+  function roomGame(room) {
+    return room ? GAMES[room.mech.scene] || null : null;
+  }
+
+  function roomGameState(room) {
+    if (!room.gameState) room.gameState = roomGame(room).play();
+    return room.gameState;
+  }
 
   function measure() {
     roomWidth = exhibit.clientWidth || 1;
@@ -271,6 +296,7 @@
     const key = rgb.join(',');
     if (key !== eraKey) {
       eraKey = key;
+      window.__accent = `rgb(${key})`;
       root.style.setProperty('--era', `rgb(${key})`);
       root.style.setProperty('--era-soft', `rgba(${key}, 0.32)`);
       root.style.setProperty('--era-tint', `rgba(${key}, 0.1)`);
@@ -293,7 +319,20 @@
   // ---------- input: drag, wheel, keys ----------
 
   exhibit.addEventListener('pointerdown', (event) => {
-    if (event.target.closest('.toy-frame, .tick, button, a')) {
+    const frame = event.target.closest('.toy-frame');
+    if (frame) {
+      pointer.down = true;
+      const room = rooms.find((entry) => entry.el.contains(frame));
+      const game = roomGame(room);
+      if (game && game.handleClick) {
+        const rect = room.canvas.getBoundingClientRect();
+        const nx = (event.clientX - rect.left) / Math.max(rect.width, 1);
+        const ny = (event.clientY - rect.top) / Math.max(rect.height, 1);
+        game.handleClick(roomGameState(room), nx, ny);
+      }
+      return;
+    }
+    if (event.target.closest('.tick, button, a')) {
       pointer.down = true;
       return;
     }
@@ -346,6 +385,22 @@
 
   document.addEventListener('keydown', (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const room = activeRoom();
+    const game = roomGame(room);
+    if (game && roomIsEngaged()) {
+      // Pointer inside the active plate: keys belong to the game, not the traverse.
+      const key = event.key.toLowerCase();
+      heldKeys.add(key);
+      if (game.handleKey && game.handleKey(roomGameState(room), event)) {
+        event.preventDefault();
+        return;
+      }
+      if (key.startsWith('arrow') || key === ' ' || (key.length === 1 && 'wasd'.includes(key))) {
+        event.preventDefault();
+      }
+      return;
+    }
+    heldKeys.clear();
     if (event.key === 'ArrowRight') {
       event.preventDefault();
       stepTo(Math.round(state.target) + 1);
@@ -358,6 +413,11 @@
       stepTo(LAST);
     }
   });
+
+  document.addEventListener('keyup', (event) => {
+    heldKeys.delete(event.key.toLowerCase());
+  });
+  window.addEventListener('blur', () => heldKeys.clear());
 
   window.addEventListener('pointermove', (event) => {
     pointer.x = event.clientX;
@@ -735,204 +795,12 @@
     canvasLabel(context, 'STEER WITH YOUR MOUSE', width / 2, height - 16, '#8b978d', 'center');
   }
 
-  // --- the rest of the plates react to the cursor ---
-
-  function drawTetris(context, width, height, time, mechanic, ptr) {
-    const boardWidth = Math.min(190, width * 0.32);
-    const boardHeight = height * 0.68;
-    const boardX = width * 0.5 - boardWidth / 2;
-    const boardY = 55;
-    const size = boardWidth / 6;
-    context.strokeStyle = 'rgba(242, 241, 233, 0.25)';
-    context.strokeRect(boardX, boardY, boardWidth, boardHeight);
-    const colors = ['#ff9b6a', '#8cc8ff', '#ffb020', '#c39bff'];
-    for (let row = 0; row < 8; row += 1) {
-      for (let column = 0; column < 6; column += 1) {
-        if ((row === 7 && column < 4) || (row === 6 && column === 1) || (row === 5 && column === 4)) {
-          block(context, boardX + column * size + 2, boardY + boardHeight - (row + 1) * size + 2, size - 4, colors[(row + column) % colors.length]);
-        }
-      }
-    }
-    const fallY = boardY + 12 + ((time * 65) % (boardHeight * 0.48));
-    const column = ptr.inside ? clamp(Math.floor((ptr.x - boardX) / size), 0, 3) : 2;
-    const pieceX = boardX + column * size;
-    [[0, 0], [1, 0], [2, 0], [1, 1]].forEach(([x, y]) => block(context, pieceX + x * size + 2, fallY + y * size + 2, size - 4, mechanic.color));
-    canvasLabel(context, 'NEXT', width * 0.79, 85, '#8b978d');
-    [[0, 0], [1, 0], [2, 0], [2, 1]].forEach(([x, y]) => block(context, width * 0.79 + x * 22, 105 + y * 22, 18, '#8cc8ff'));
-    canvasLabel(context, 'YOUR CURSOR STEERS THE PIECE', width / 2, height - 18, '#8b978d', 'center');
-  }
-
-  function block(context, x, y, size, color) {
-    roundedRect(context, x, y, size, size, 2, color);
-    strokeLine(context, x + 4, y + 4, x + size - 4, y + 4, 'rgba(255, 255, 255, 0.18)');
-  }
-
-  function drawMario(context, width, height, time, mechanic, ptr) {
-    const ground = height - 62;
-    strokeLine(context, 0, ground, width, ground, '#f2f1e9', 3);
-    for (let x = 0; x < width; x += 34) strokeLine(context, x, ground, x + 17, ground + 18, '#59665c');
-    roundedRect(context, width * 0.1, ground - 75, width * 0.22, 16, 2, '#8cc8ff');
-    roundedRect(context, width * 0.63, ground - 115, width * 0.2, 16, 2, '#8cc8ff');
-    roundedRect(context, width * 0.79, ground - 65, 45, 65, 3, '#59a96c');
-    const playerX = ptr.inside ? clamp(ptr.x, width * 0.08, width * 0.92) : width * (0.22 + Math.sin(time * 0.75) * 0.1);
-    const playerY = ground - 38 - Math.abs(Math.sin(time * 3)) * 14;
-    roundedRect(context, playerX - 10, playerY - 13, 20, 26, 3, '#ff9b6a');
-    roundedRect(context, playerX - 12, playerY - 18, 24, 7, 2, '#f2f1e9');
-    circle(context, playerX + 5, playerY - 6, 2, '#0a0d0b');
-    for (let i = 0; i < 3; i += 1) circle(context, width * 0.52 + i * 28, ground - 105 - Math.sin(time * 2 + i) * 5, 7, '#ffe66d', false);
-    canvasLabel(context, 'YOUR CURSOR RUNS THE PLUMBER', width / 2, height - 18, '#8b978d', 'center');
-  }
-
-  function drawDoom(context, width, height, time, mechanic, ptr) {
-    const vanishX = width * 0.5 + (ptr.inside ? ptr.nx * 80 : 0);
-    const vanishY = height * 0.46 + (ptr.inside ? ptr.ny * 52 : 0);
-    context.fillStyle = '#161211';
-    context.fillRect(0, 0, width, height);
-    [[0, 0], [width, 0], [0, height], [width, height]].forEach(([x, y]) => strokeLine(context, x, y, vanishX, vanishY, '#714b42', 2));
-    const doorWidth = 70 + Math.sin(time * 1.2) * 8;
-    const doorHeight = 110;
-    roundedRect(context, vanishX - doorWidth / 2, vanishY - doorHeight / 2, doorWidth, doorHeight, 2, '#0a0d0b', false);
-    strokeLine(context, vanishX, vanishY - doorHeight / 2, vanishX, vanishY + doorHeight / 2, mechanic.color, 2);
-    circle(context, vanishX, vanishY, 16, mechanic.color, false);
-    strokeLine(context, vanishX - 25, vanishY, vanishX + 25, vanishY, mechanic.color);
-    strokeLine(context, vanishX, vanishY - 25, vanishX, vanishY + 25, mechanic.color);
-    context.fillStyle = '#3b2925';
-    context.beginPath();
-    context.moveTo(width * 0.25, height);
-    context.lineTo(width * 0.39, height * 0.7);
-    context.lineTo(width * 0.47, height * 0.76);
-    context.lineTo(width * 0.4, height);
-    context.closePath();
-    context.fill();
-    canvasLabel(context, 'YOUR CURSOR LOOKS AROUND', width / 2, height - 18, '#a08278', 'center');
-  }
-
-  function drawSims(context, width, height, time, mechanic, ptr) {
-    const houseX = width * 0.2;
-    const houseY = 75;
-    const houseW = width * 0.6;
-    const houseH = height * 0.62;
-    context.strokeStyle = '#8cc8ff';
-    context.lineWidth = 2;
-    context.strokeRect(houseX, houseY, houseW, houseH);
-    strokeLine(context, houseX + houseW * 0.52, houseY, houseX + houseW * 0.52, houseY + houseH, '#8cc8ff');
-    strokeLine(context, houseX, houseY + houseH * 0.52, houseX + houseW, houseY + houseH * 0.52, '#8cc8ff');
-    roundedRect(context, houseX + 20, houseY + 20, houseW * 0.35, houseH * 0.25, 3, '#20301f');
-    roundedRect(context, houseX + houseW * 0.62, houseY + houseH * 0.62, houseW * 0.25, houseH * 0.2, 3, '#20301f');
-    const person = (x, y, color) => {
-      circle(context, x, y - 8, 5, color);
-      roundedRect(context, x - 5, y - 2, 10, 17, 4, color);
-    };
-    const walkX = ptr.inside ? houseX + houseW * clamp(0.25 + ptr.nx * 0.6, 0.08, 0.44) : houseX + houseW * (0.25 + Math.sin(time) * 0.08);
-    const walkY = ptr.inside ? houseY + houseH * clamp(0.3 + ptr.ny * 0.6, 0.1, 0.44) : houseY + houseH * 0.3;
-    person(walkX, walkY, mechanic.color);
-    person(houseX + houseW * (0.72 + Math.cos(time * 0.8) * 0.08), houseY + houseH * 0.75, '#ff9b6a');
-    const heartY = houseY - 18 + Math.sin(time * 2) * 5;
-    context.fillStyle = '#ff7b6b';
-    context.font = '20px sans-serif';
-    context.fillText('♥', houseX + houseW * 0.48, heartY);
-    canvasLabel(context, 'YOUR CURSOR IS THE SIM', width / 2, height - 18, '#8b978d', 'center');
-  }
-
-  function isoBlock(context, x, y, size, top, left, right) {
-    context.fillStyle = top;
-    context.beginPath();
-    context.moveTo(x, y - size * 0.5);
-    context.lineTo(x + size, y);
-    context.lineTo(x, y + size * 0.5);
-    context.lineTo(x - size, y);
-    context.closePath();
-    context.fill();
-    context.fillStyle = left;
-    context.beginPath();
-    context.moveTo(x - size, y);
-    context.lineTo(x, y + size * 0.5);
-    context.lineTo(x, y + size * 1.25);
-    context.lineTo(x - size, y + size * 0.75);
-    context.closePath();
-    context.fill();
-    context.fillStyle = right;
-    context.beginPath();
-    context.moveTo(x + size, y);
-    context.lineTo(x, y + size * 0.5);
-    context.lineTo(x, y + size * 1.25);
-    context.lineTo(x + size, y + size * 0.75);
-    context.closePath();
-    context.fill();
-  }
-
-  function drawMinecraft(context, width, height, time, mechanic, ptr) {
-    const size = Math.min(48, width * 0.065);
-    const centerX = width * 0.5;
-    const centerY = height * 0.57;
-    isoBlock(context, centerX - size * 1.2, centerY + size * 0.5, size, '#8fc76c', '#4f7545', '#365c3b');
-    isoBlock(context, centerX + size * 0.8, centerY + size * 0.5, size, '#8fc76c', '#4f7545', '#365c3b');
-    isoBlock(context, centerX - size * 0.2, centerY - size * 0.5, size, '#a8d96c', '#5b814c', '#3f653e');
-    const hoverX = ptr.inside ? clamp(centerX + (ptr.x - centerX) * 0.4, width * 0.2, width * 0.8) : centerX + size * 1.3;
-    const floatY = centerY - size * 1.8 - Math.sin(time * 2) * 8;
-    isoBlock(context, hoverX, floatY, size * 0.65, '#ffb020', '#729b4c', '#4e713d');
-    roundedRect(context, centerX - 8, centerY - size * 1.4, 16, 28, 2, '#ff9b6a');
-    circle(context, centerX, centerY - size * 1.4 - 8, 8, '#f2f1e9');
-    canvasLabel(context, 'YOUR CURSOR CARRIES THE BLOCK', width / 2, height - 18, '#8b978d', 'center');
-  }
-
-  function drawFortnite(context, width, height, time, mechanic, ptr) {
-    const centerX = width * 0.5 + (ptr.inside ? (ptr.x - width * 0.5) * 0.3 : 0);
-    const centerY = height * 0.5 + (ptr.inside ? (ptr.y - height * 0.5) * 0.3 : 0);
-    const maxRadius = Math.min(width, height) * 0.37;
-    const radius = maxRadius * (0.76 + Math.sin(time * 0.8) * 0.12);
-    circle(context, centerX, centerY, maxRadius, 'rgba(140, 200, 255, 0.16)', false);
-    circle(context, centerX, centerY, radius, mechanic.color, false);
-    circle(context, centerX, centerY, radius + 7, 'rgba(242, 241, 233, 0.14)', false);
-    const players = [[-0.45, -0.2, '#ff9b6a'], [0.28, -0.35, '#ffb020'], [0.42, 0.25, '#f2f1e9'], [-0.25, 0.38, '#8cc8ff']];
-    players.forEach(([x, y, color], index) => {
-      const px = centerX + x * maxRadius + Math.sin(time + index) * 5;
-      const py = centerY + y * maxRadius + Math.cos(time + index) * 5;
-      circle(context, px, py, 6, color);
-      strokeLine(context, px, py + 6, px, py + 16, color, 3);
-    });
-    canvasLabel(context, 'YOU ARE THE STORM', width / 2, height - 18, '#8b978d', 'center');
-  }
-
-  function drawCrew(context, x, y, scale, color, facing = 1) {
-    roundedRect(context, x - 13 * scale, y - 25 * scale, 26 * scale, 38 * scale, 12 * scale, color);
-    roundedRect(context, x - 9 * scale, y - 21 * scale, 18 * scale, 10 * scale, 4 * scale, '#b9e5ef');
-    circle(context, x + facing * 5 * scale, y - 17 * scale, 2 * scale, '#0a0d0b');
-    strokeLine(context, x - 7 * scale, y + 12 * scale, x - 9 * scale, y + 25 * scale, color, 5 * scale);
-    strokeLine(context, x + 7 * scale, y + 12 * scale, x + 9 * scale, y + 25 * scale, color, 5 * scale);
-    strokeLine(context, x + facing * 12 * scale, y - 4 * scale, x + facing * 23 * scale, y - 4 * scale, color, 5 * scale);
-  }
-
-  function drawAmongUs(context, width, height, time, mechanic, ptr) {
-    const centerY = height * 0.53;
-    context.fillStyle = 'rgba(255, 155, 106, 0.08)';
-    context.beginPath();
-    context.moveTo(width * 0.25, height * 0.35);
-    context.lineTo(width * 0.62, height * 0.15);
-    context.lineTo(width * 0.62, height * 0.65);
-    context.closePath();
-    context.fill();
-    const midX = width * 0.48 + (ptr.inside ? (ptr.x - width * 0.48) * 0.35 : 0);
-    const midFacing = ptr.inside ? (Math.sign(ptr.x - midX) || 1) : -1;
-    drawCrew(context, width * 0.25, centerY, 1.25, '#8cc8ff', ptr.inside ? (Math.sign(ptr.x - width * 0.25) || 1) : 1);
-    drawCrew(context, midX, centerY + 20, 1.25, mechanic.color, midFacing);
-    drawCrew(context, width * 0.73, centerY - 10, 1.25, '#ff7b6b', ptr.inside ? (Math.sign(ptr.x - width * 0.73) || -1) : -1);
-    roundedRect(context, width * 0.5 - 28, height - 75, 56, 25, 4, '#59665c', false);
-    for (let x = width * 0.5 - 18; x <= width * 0.5 + 18; x += 12) strokeLine(context, x, height - 69, x, height - 56, '#59665c', 2);
-    canvasLabel(context, 'THE CREW WATCHES YOUR CURSOR', width / 2, height - 18, '#8b978d', 'center');
-  }
-
+  // The first three plates are mouse-first toys above; the remaining seven are
+  // real playable games from games.js (keyboard + click, routed when engaged).
   const scenes = {
     pong: drawPong,
     invaders: drawInvaders,
     pacman: drawPacman,
-    tetris: drawTetris,
-    mario: drawMario,
-    doom: drawDoom,
-    sims: drawSims,
-    minecraft: drawMinecraft,
-    fortnite: drawFortnite,
-    amongus: drawAmongUs,
   };
 
   // ---------- canvas sizing + render loop ----------
@@ -971,8 +839,17 @@
       if (!room.sized) return;
       room.ctx.clearRect(0, 0, room.w, room.h);
       drawBackground(room.ctx, room.w, room.h, room.mech.color);
-      const scene = scenes[room.mech.scene] || drawPong;
-      scene(room.ctx, room.w, room.h, reduceMotion ? 4.2 : now / 1000, room.mech, localPointer(room));
+      const ptr = localPointer(room);
+      const scene = scenes[room.mech.scene];
+      const game = roomGame(room);
+      if (scene) {
+        scene(room.ctx, room.w, room.h, reduceMotion ? 4.2 : now / 1000, room.mech, ptr);
+      } else if (game) {
+        if (!reduceMotion || ptr.inside) game.update(roomGameState(room), frameDt, heldKeys);
+        game.draw(room.ctx, roomGameState(room), room.w, room.h, now / 1000);
+      } else {
+        drawPong(room.ctx, room.w, room.h, reduceMotion ? 4.2 : now / 1000, room.mech, ptr);
+      }
     });
   }
 
