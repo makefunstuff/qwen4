@@ -490,7 +490,6 @@
     for (let x = grid; x < width; x += grid) strokeLine(context, x, 0, x, height, 'rgba(242,241,233,0.04)');
     for (let y = grid; y < height; y += grid) strokeLine(context, 0, y, width, y, 'rgba(242,241,233,0.04)');
     circle(context, width - 35, 35, 4, accent);
-    canvasLabel(context, 'PLAY ARCHIVE / LIVE PLATE', 22, 29, '#59665c');
   }
 
   // --- Pong: the visitor plays the left paddle against a weak AI ---
