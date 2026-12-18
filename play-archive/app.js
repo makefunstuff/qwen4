@@ -1,724 +1,424 @@
+/* THE PLAY ARCHIVE — Rules of Play
+ * Data + catalogue machinery. Scenes live in scenes.js.
+ */
 (() => {
   'use strict';
 
-  const mechanics = [
+  // ------------------------------------------------------------------
+  // The catalogue. Each plate: a mechanic, its thesis, and its
+  // provenance — the chain of games that actually built it, oldest
+  // first. "credited" is used wherever priority is genuinely argued.
+  // ------------------------------------------------------------------
+  const PLATES = [
     {
-      year: 1972,
-      era: '1970s',
-      title: 'Reflex & rally',
-      game: 'Pong',
-      studio: 'Atari',
-      category: 'Arcade',
-      description: 'Two paddles, one ball, and a duel that turned a simple bounce into a shared language of play.',
-      shift: 'Arcade cabinets made skill visible to anyone watching.',
-      tags: ['One-on-one', 'Real-time', 'Arcade'],
-      color: '#d8fa72',
-      scene: 'pong',
-      caption: 'REFLEX / RALLY',
+      numeral: 'I',
+      id: 'high-score',
+      name: 'The High Score',
+      originYear: 1978,
+      originGame: 'Space Invaders',
+      span: '1978 → NOW',
+      thesis: 'Before 1978 the machine forgot you the moment you walked away.',
+      note: 'The original Pong (1972) had no score display at all. Players counted aloud, and the winners remembered. Competition existed; the record did not.',
+      chain: [
+        { year: 1978, game: 'Space Invaders', studio: 'Taito · Nishikado', added: 'The top score survives the player: “HI” burns at the top of the screen, taunting the next quarter.' },
+        { year: 1980, game: 'Phoenix', studio: 'Amuse West', added: 'Credited with the first leaderboard — you type your initials next to the number. Fame gets a spelling.' },
+        { year: 2005, game: 'Xbox 360', studio: 'Microsoft', added: 'Gamerscore: the board leaves the cabinet. Your record now follows you across every game on the platform.' },
+        { year: 2021, game: 'Wordle', studio: 'Josh Wardle', added: 'The streak replaces the score. Not what you got, but how many days you refused to break.' },
+      ],
     },
     {
-      year: 1978,
-      era: '1970s',
-      title: 'Score attack',
-      game: 'Space Invaders',
-      studio: 'Taito',
-      category: 'Arcade',
-      description: 'A wall of invaders, a single cannon, and the irresistible pull of one more high score.',
-      shift: 'Difficulty became a rhythm: clear a wave, raise the stakes.',
-      tags: ['Wave-based', 'Score chase', 'Arcade'],
-      color: '#8cc8ff',
-      scene: 'invaders',
-      caption: 'WAVE / SCORE',
+      numeral: 'II',
+      id: 'power-up',
+      name: 'The Power-up',
+      originYear: 1980,
+      originGame: 'Pac-Man',
+      span: '1980 → NOW',
+      thesis: 'The moment the machine let you win — briefly, and on purpose.',
+      note: 'Toru Iwatani credited the energizer to Popeye: the desperate sailor eats spinach and the picture hands him the fight. Power-ups have been selling that reversal ever since.',
+      chain: [
+        { year: 1980, game: 'Pac-Man', studio: 'Namco · Iwatani', added: 'The power pellet: the first power-up. A scheduled, expiring reversal of the whole game’s power balance.' },
+        { year: 1985, game: 'Super Mario Bros.', studio: 'Nintendo EAD', added: 'Mushroom, flower, star: pickups that rewrite the verb list itself. Power-ups become grammar.' },
+        { year: 1993, game: 'Doom', studio: 'id Software', added: 'Medikits, armor, ammunition: pickups become an economy you plan fights around.' },
+        { year: 1996, game: 'Diablo', studio: 'Blizzard North', added: 'Rarity colors. The power-up stops being a moment and becomes a possession — and a chase.' },
+      ],
     },
     {
-      year: 1980,
-      era: '1980s',
-      title: 'Maze pursuit',
-      game: 'Pac-Man',
-      studio: 'Namco',
-      category: 'Arcade',
-      description: 'Eat, evade, and learn the geography of a maze while a cast of ghosts gives it a personality.',
-      shift: 'Play became about reading patterns and outsmarting characters.',
-      tags: ['Navigation', 'Characters', 'Arcade'],
-      color: '#ffe66d',
-      scene: 'pacman',
-      caption: 'MAZE / PURSUIT',
+      numeral: 'III',
+      id: 'jump',
+      name: 'The Jump',
+      originYear: 1981,
+      originGame: 'Donkey Kong',
+      span: '1981 → NOW',
+      thesis: 'One arcade button, made into a verb, then into a physics engine.',
+      note: 'In Donkey Kong the hero’s job description was literally “Jumpman.” The jump came first; the plumber’s overalls arrived later, with the American release.',
+      chain: [
+        { year: 1981, game: 'Donkey Kong', studio: 'Nintendo · Miyamoto', added: 'Jump becomes the only verb. Evasion, timing and story all ride on one button.' },
+        { year: 1985, game: 'Super Mario Bros.', studio: 'Nintendo EAD', added: 'Hold to jump higher: the jump gains momentum, weight and decision. Platforming is born.' },
+        { year: 1996, game: 'Super Mario 64', studio: 'Nintendo EAD', added: 'In 3D, the jump becomes the travel system: long jump, triple jump, backflip — a vocabulary.' },
+        { year: 2018, game: 'Celeste', studio: 'Matt Makes Games', added: 'Dash, coyote time, assist mode: the hardest verb tuned until it feels generous. Jump as flow state.' },
+      ],
     },
     {
-      year: 1984,
-      era: '1980s',
-      title: 'Falling-block puzzle',
-      game: 'Tetris',
-      studio: 'Alexey Pajitnov',
-      category: 'Puzzle',
-      description: 'Simple shapes, endless combinations, and a spatial problem that is impossible to put down.',
-      shift: 'A universal puzzle made spatial reasoning feel like play.',
-      tags: ['Spatial puzzle', 'Endless', 'Portable'],
-      color: '#ff9b6a',
-      scene: 'tetris',
-      caption: 'FIT / FALL / CLEAR',
+      numeral: 'IV',
+      id: 'scroll',
+      name: 'Scrolling the World',
+      originYear: 1980,
+      originGame: 'Defender',
+      span: '1980 → NOW',
+      thesis: 'The screen stopped being a cage and became a window.',
+      note: 'Parallax is credited to Moon Patrol (1982), but Defender’s wrap-around world and radar strip already treated the screen edge as a border, not a wall. Credit in this period is a crowd.',
+      chain: [
+        { year: 1980, game: 'Defender', studio: 'Williams · Jarvis', added: 'The world wraps past the screen; a radar strip maps what you cannot see. Off-screen becomes somewhere.' },
+        { year: 1982, game: 'Moon Patrol', studio: 'Irem', added: 'First credited parallax: layers move at different speeds. Depth becomes a camera decision.' },
+        { year: 1985, game: 'Super Mario Bros.', studio: 'Nintendo EAD', added: 'The camera only moves forward. Refusing to look back turns a scroll into suspense.' },
+        { year: 1986, game: 'Metroid', studio: 'Nintendo R&D1', added: 'The camera folds back on itself. The map you actually play is the one in your head.' },
+        { year: 2017, game: 'Hollow Knight', studio: 'Team Cherry', added: 'One continuous world, no seams; the camera drifts ahead of the run. Scroll as memory.' },
+      ],
     },
     {
-      year: 1985,
-      era: '1980s',
-      title: 'Side-scrolling platforming',
-      game: 'Super Mario Bros.',
-      studio: 'Nintendo',
-      category: 'Platformer',
-      description: 'Run, jump, and explore a world built one screen at a time — with a hidden route around every corner.',
-      shift: 'Level design became a vocabulary of movement and discovery.',
-      tags: ['Exploration', 'Level design', 'Console'],
-      color: '#8cc8ff',
-      scene: 'mario',
-      caption: 'RUN / JUMP / EXPLORE',
+      numeral: 'V',
+      id: 'save',
+      name: 'Saving the Game',
+      originYear: 1985,
+      originGame: 'Championship Lode Runner',
+      span: '1985 → NOW',
+      thesis: 'The game learned to remember — and that changed what a game could be.',
+      note: 'Metroid’s password “Samus” is older than cartridge batteries in folklore, but Zelda’s battery (February 1986) actually predates Metroid’s password (August 1986) by six months. The save ran on.'
+      ,
+      chain: [
+        { year: 1985, game: 'Championship Lode Runner', studio: 'Hudson Soft', added: 'Clear a screen, receive a string of icons — a “secret code” to come back to. Hydlide (1986) gave it the word “password.”' },
+        { year: 1986, game: 'The Legend of Zelda', studio: 'Nintendo EAD', added: 'A battery in the cartridge: the world survives being switched off. The box sold it as your own adventure.' },
+        { year: 1997, game: 'Final Fantasy VII', studio: 'Square', added: 'Save crystals. The game decides when you may leave — saving becomes pacing.' },
+        { year: 2004, game: 'Half-Life 2', studio: 'Valve', added: 'Checkpoint autosaves: saving turns invisible; death becomes a stumble, not a loss.' },
+        { year: 2010, game: 'Steam Cloud', studio: 'Valve', added: 'The save follows you between machines. Progress stops belonging to a shelf and starts belonging to an account.' },
+      ],
     },
     {
-      year: 1993,
-      era: '1990s',
-      title: 'First-person immersion',
-      game: 'Doom',
-      studio: 'id Software',
-      category: 'Shooter',
-      description: 'A doorway into a 3D world where the player is not watching a character, but inhabiting the view.',
-      shift: 'Perspective turned the player into the camera and the protagonist.',
-      tags: ['3D world', 'Perspective', 'Shooter'],
-      color: '#ff7b6b',
-      scene: 'doom',
-      caption: 'ENTER / LOOK / ACT',
+      numeral: 'VI',
+      id: 'stealth',
+      name: 'Stealth',
+      originYear: 1987,
+      originGame: 'Metal Gear',
+      span: '1987 → NOW',
+      thesis: 'The most radical verb in games: the one where you are not seen.',
+      note: 'Metal Gear’s escape route existed because the MSX2 couldn’t render many sprites on screen at once. Being unseen as a design philosophy began as being unseen as a frame-rate trick.',
+      chain: [
+        { year: 1987, game: 'Metal Gear', studio: 'Konami · Kojima', added: 'A war game built around not fighting. Detection raises alarms; time spent visible is failure.' },
+        { year: 1998, game: 'Metal Gear Solid', studio: 'Konami', added: 'Guards get states — patrol, search, relax — and the “!” becomes the century’s most quoted sound effect.' },
+        { year: 1998, game: 'Thief: The Dark Project', studio: 'Looking Glass', added: 'The LightGem: visibility as a measured quantity. Stealth becomes arithmetic of light, sound, surface.' },
+        { year: 2002, game: 'Splinter Cell', studio: 'Ubi Soft Montréal', added: 'A light/shadow meter you steer with your body. Hiding tuned like a musical instrument.' },
+        { year: 2007, game: 'Assassin’s Creed', studio: 'Ubisoft Montréal', added: 'Social stealth: hide inside a crowd; the target has a schedule. The city itself is the hiding place.' },
+      ],
     },
     {
-      year: 2000,
-      era: '2000s',
-      title: 'Simulation & life systems',
-      game: 'The Sims',
-      studio: 'Maxis',
-      category: 'Simulation',
-      description: 'Build a home, shape a routine, and let tiny needs and relationships emerge from a larger system.',
-      shift: 'Games became places to tell stories through systems, not scripts.',
-      tags: ['Simulation', 'Emergent story', 'PC'],
-      color: '#d8fa72',
-      scene: 'sims',
-      caption: 'BUILD / OBSERVE / EMERGE',
+      numeral: 'VII',
+      id: 'first-person',
+      name: 'The First Person',
+      originYear: 1973,
+      originGame: 'Maze War',
+      span: '1973 → NOW',
+      thesis: 'Putting the player inside the hero’s eyes — a NASA maze did it first, and networked.',
+      note: 'Doom is credited with inventing the first person. It invented neither that (Maze War, 1973) nor 3D (Wolfenstein’s corridors are faked by raycasting). Doom’s real trick was an engine other people could rewrite and a deathmatch you could dial up.',
+      chain: [
+        { year: 1973, game: 'Maze War', studio: 'S. Colley, NASA Ames', added: 'First-person view, a maze, shooting at other people — over a network, in 1973.' },
+        { year: 1980, game: 'Battlezone', studio: 'Atari', added: 'Vector-wire first person goes commercial; the US Army quietly orders a training version.' },
+        { year: 1992, game: 'Wolfenstein 3D', studio: 'id Software', added: 'Raycast corridors at alarming speed, shareware distribution. The genre gets its reflexes.' },
+        { year: 1993, game: 'Doom', studio: 'id Software', added: 'Network deathmatch, mods, WADs. The first person stops being a novelty and becomes the decade’s default grammar.' },
+        { year: 1996, game: 'Quake', studio: 'id Software', added: 'True 3D geometry and mouselook. The control scheme you still use was finished here.' },
+      ],
     },
     {
-      year: 2011,
-      era: '2010s',
-      title: 'Sandbox creation',
-      game: 'Minecraft',
-      studio: 'Mojang',
-      category: 'Sandbox',
-      description: 'A world made of blocks, with no single correct path — only the tools to build, explore, and share.',
-      shift: 'The player became the world designer and the story author.',
-      tags: ['Creation', 'Open world', 'Community'],
-      color: '#a8d96c',
-      scene: 'minecraft',
-      caption: 'BUILD / BREAK / CREATE',
+      numeral: 'VIII',
+      id: 'rts',
+      name: 'Real-time Strategy',
+      originYear: 1989,
+      originGame: 'Herzog Zwei',
+      span: '1989 → NOW',
+      thesis: 'Commanding many while playing one — before anyone had a name for it.',
+      note: 'Dune II is cited so often as “the first RTS” that its own producer objected: Herzog Zwei (1989) had the shape a full three years earlier. What Dune II invented was the template — and the industry copied the template, not the ancestor.',
+      chain: [
+        { year: 1989, game: 'Herzog Zwei', studio: 'Technosoft', added: 'You pilot one mech while ordering the others. The RTS, in embryo, with the player inside the battlefield.' },
+        { year: 1992, game: 'Dune II', studio: 'Westwood', added: 'Harvest, build, push; fog of war; the sidebar. Every RTS since has been answering this document.' },
+        { year: 1994, game: 'Warcraft: Tides of Darkness', studio: 'Blizzard', added: 'The interface tuned until it disappears: drag-selects, right-click, unit collision as crowd control.' },
+        { year: 1998, game: 'StarCraft', studio: 'Blizzard', added: 'Three asymmetric races, frame-precise control. Strategy becomes an Infrastructure: broadcast leagues, stadiums, professionals.' },
+      ],
     },
     {
-      year: 2017,
-      era: '2010s',
-      title: 'Battle royale',
-      game: 'Fortnite',
-      studio: 'Epic Games',
-      category: 'Battle royale',
-      description: 'Drop in, scavenge, adapt, and survive as the playable space shrinks around the final few.',
-      shift: 'A shared arena turned every match into a race for the last position.',
-      tags: ['Competitive', 'Shrinking arena', 'Multiplayer'],
-      color: '#8cc8ff',
-      scene: 'fortnite',
-      caption: 'DROP / ADAPT / SURVIVE',
+      numeral: 'IX',
+      id: 'roguelike',
+      name: 'The Procedural & the Fatal',
+      originYear: 1980,
+      originGame: 'Rogue',
+      span: '1980 → NOW',
+      thesis: 'The machine draws the level — and dying means something.',
+      note: '“Roguelike” began as a genre named after one 1980 game on a university mainframe. Twenty years of imitators were retroactively renamed “roguelites” the year someone finally monetized the formula — the taxonomy of this family is itself procedural.',
+      chain: [
+        { year: 1980, game: 'Rogue', studio: 'Toy & Wichman', added: 'A new dungeon every run; death deletes the character. The bargain: the game never memorizes you either.' },
+        { year: 1987, game: 'NetHack', studio: 'the net', added: 'Systems that actually interact — everything in the dungeon obeys rules, including you. Ascension runs become folklore.' },
+        { year: 1996, game: 'Diablo', studio: 'Blizzard North', added: 'Procedural floors plus colored loot; the run shortened from days to an evening. Permadeath goes mainstream.' },
+        { year: 2011, game: 'The Binding of Isaac', studio: 'Edmund McMillen', added: 'The modern roguelite: thirty-minute runs where items argue with each other and death is one keystroke.' },
+        { year: 2020, game: 'Hades', studio: 'Supergiant', added: 'Death written into the story. Every failed escape is a scene, not a reset. The genre’s oldest cruelty, domesticated.' },
+      ],
     },
     {
-      year: 2018,
-      era: '2010s',
-      title: 'Social deduction',
-      game: 'Among Us',
-      studio: 'Innersloth',
-      category: 'Social deduction',
-      description: 'Complete the tasks, watch the crew, and decide who can be trusted when information is imperfect.',
-      shift: 'The game became a conversation about trust as much as a contest.',
-      tags: ['Social', 'Deduction', 'Multiplayer'],
-      color: '#ff9b6a',
-      scene: 'amongus',
-      caption: 'TASK / WATCH / ACCUSE',
+      numeral: 'X',
+      id: 'open-world',
+      name: 'The Open World',
+      originYear: 1984,
+      originGame: 'Elite',
+      span: '1984 → NOW',
+      thesis: 'Go anywhere — then the problem becomes why you would.',
+      note: 'Eight galaxies, 256 systems each, in 22KB: Elite got its scale from procedural generation and sheer thrift. “Open world” spent two decades meaning “the marketing word for whichever map is biggest.” Breath of the Wild is the rare sequel that deleted a mechanic instead of adding one.',
+      chain: [
+        { year: 1984, game: 'Elite', studio: 'Braben & Bell', added: 'Everything you can see is reachable, generated from math. Freedom as an engineering stunt.' },
+        { year: 2001, game: 'GTA III', studio: 'DMA Design', added: 'The city, the mission marker, save-anytime. The open-world recipe the whole industry spent ten years remixing.' },
+        { year: 2011, game: 'Skyrim', studio: 'Bethesda', added: 'The map as checklist. Two hundred question marks: openness measured, and therefore graded.' },
+        { year: 2017, game: 'Zelda: Breath of the Wild', studio: 'Nintendo EPD', added: 'All the markers deleted. Climb anything, burn anything — curiosity replaces the to-do list.' },
+      ],
     },
   ];
 
-  const state = {
-    selected: 0,
-    decade: 'all',
-    query: '',
-    playing: false,
-    playbackStartedAt: 0,
-    progressFrame: null,
-  };
-
+  // ------------------------------------------------------------------
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const $ = (selector) => document.querySelector(selector);
-  const elements = {
-    timelineTrack: $('#timeline-track'),
-    grid: $('#mechanic-grid'),
-    archiveCount: $('#archive-count'),
-    emptyState: $('#empty-state'),
-    search: $('#mechanic-search'),
-    playButton: $('#play-timeline'),
-    playIcon: $('#play-icon'),
-    playLabel: $('#play-label'),
-    progressBar: $('#timeline-progress-bar'),
-    canvas: $('#mechanic-canvas'),
+  const INK = '#241f16';
+  const SOFT = '#6d6350';
+  const FAINT = '#a49a85';
+  const RED = '#b93a1a';
+  const BLUE = '#33597f';
+
+  const state = {
+    active: new Map(), // canvas -> { plate, milestone, visible }
   };
 
-  const pad = (number) => String(number).padStart(2, '0');
-  const currentMechanic = () => mechanics[state.selected];
+  const platesRoot = document.getElementById('plates');
+  const contentsList = document.getElementById('contents-list');
+  const ruler = document.getElementById('ruler');
 
-  function renderTimeline() {
-    elements.timelineTrack.querySelectorAll('.timeline-stop').forEach((stop) => stop.remove());
-    mechanics.forEach((mechanic, index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'timeline-stop';
-      button.dataset.index = String(index);
-      button.setAttribute('aria-label', `Show ${mechanic.title}, ${mechanic.game}, ${mechanic.year}`);
-      button.innerHTML = `
-        <span class="stop-dot" aria-hidden="true"></span>
-        <span class="stop-year">${mechanic.year}</span>
-        <span class="stop-name">${mechanic.game}</span>
-      `;
-      button.addEventListener('click', () => selectMechanic(index));
-      elements.timelineTrack.appendChild(button);
-    });
-  }
-
-  function filteredMechanics() {
-    return mechanics
-      .map((mechanic, index) => ({ mechanic, index }))
-      .filter(({ mechanic }) => state.decade === 'all' || mechanic.era === state.decade)
-      .filter(({ mechanic }) => {
-        if (!state.query) return true;
-        return [mechanic.title, mechanic.game, mechanic.studio, mechanic.category, ...mechanic.tags]
-          .join(' ')
-          .toLowerCase()
-          .includes(state.query);
-      });
-  }
-
-  function renderGrid() {
-    const filtered = filteredMechanics();
-    elements.grid.innerHTML = filtered.map(({ mechanic, index }) => `
-      <button class="mechanic-card${index === state.selected ? ' active' : ''}" type="button" data-index="${index}" aria-label="Focus ${mechanic.title} from ${mechanic.game}">
-        <span class="card-topline"><span class="card-number">${pad(index + 1)}</span><span class="card-year">${mechanic.year}</span></span>
-        <h3>${mechanic.title}</h3>
-        <span class="card-game">${mechanic.game}</span>
-        <span class="card-category">${mechanic.category}</span>
-      </button>
-    `).join('');
-    elements.archiveCount.textContent = `${filtered.length} mechanic${filtered.length === 1 ? '' : 's'}`;
-    elements.emptyState.hidden = filtered.length !== 0;
-    elements.grid.querySelectorAll('.mechanic-card').forEach((card) => {
-      card.addEventListener('click', () => selectMechanic(Number(card.dataset.index), { scroll: true }));
-    });
-  }
-
-  function updateDetail() {
-    const mechanic = currentMechanic();
-    $('#visual-label').textContent = `MECHANIC ${pad(state.selected + 1)}`;
-    $('#visual-caption').textContent = mechanic.caption;
-    $('#visual-count').textContent = `${pad(state.selected + 1)} — 10`;
-    $('#detail-year').textContent = mechanic.year;
-    $('#detail-era').textContent = mechanic.era;
-    $('#detail-title').textContent = mechanic.title;
-    $('#detail-game').textContent = `${mechanic.game} · ${mechanic.studio}, ${mechanic.year}`;
-    $('#detail-description').textContent = mechanic.description;
-    $('#detail-shift').textContent = mechanic.shift;
-    $('#detail-tags').innerHTML = mechanic.tags.map((tag) => `<span class="detail-tag">${tag}</span>`).join('');
-    $('#detail-count').textContent = `${pad(state.selected + 1)} / 10`;
-    elements.canvas.setAttribute('aria-label', `Animated diagram of the ${mechanic.title} mechanic from ${mechanic.game}`);
-    updateActiveStates();
-    if (reduceMotion) drawFrame(performance.now());
-  }
-
-  function updateActiveStates() {
-    elements.timelineTrack.querySelectorAll('.timeline-stop').forEach((stop) => {
-      const active = Number(stop.dataset.index) === state.selected;
-      stop.classList.toggle('active', active);
-      stop.setAttribute('aria-current', active ? 'true' : 'false');
-    });
-    elements.grid.querySelectorAll('.mechanic-card').forEach((card) => {
-      card.classList.toggle('active', Number(card.dataset.index) === state.selected);
-    });
-  }
-
-  function selectMechanic(index, options = {}) {
-    state.selected = (index + mechanics.length) % mechanics.length;
-    updateDetail();
-    if (state.playing) resetPlaybackClock();
-    if (options.scroll) {
-      $('#spotlight').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    }
-  }
-
-  function setDecade(decade) {
-    state.decade = decade;
-    document.querySelectorAll('.decade-button').forEach((button) => {
-      button.classList.toggle('active', button.dataset.decade === decade);
-    });
-    if (decade !== 'all') {
-      const firstMatching = mechanics.findIndex((mechanic) => mechanic.era === decade);
-      if (firstMatching !== -1 && mechanics[state.selected].era !== decade) {
-        selectMechanic(firstMatching);
-      }
-    }
-    renderGrid();
-  }
-
-  function resetPlaybackClock() {
-    state.playbackStartedAt = performance.now();
-    elements.progressBar.style.width = '0%';
-  }
-
-  function progressLoop(now) {
-    if (!state.playing) return;
-    const elapsed = now - state.playbackStartedAt;
-    const progress = Math.min(elapsed / 5000, 1);
-    elements.progressBar.style.width = `${progress * 100}%`;
-    if (progress >= 1) {
-      selectMechanic(state.selected + 1);
-    }
-    if (state.playing) {
-      state.progressFrame = requestAnimationFrame(progressLoop);
-    }
-  }
-
-  function startPlayback() {
-    state.playing = true;
-    elements.playButton.setAttribute('aria-pressed', 'true');
-    elements.playIcon.textContent = 'Ⅱ';
-    elements.playLabel.textContent = 'Pause timeline';
-    resetPlaybackClock();
-    state.progressFrame = requestAnimationFrame(progressLoop);
-  }
-
-  function stopPlayback() {
-    state.playing = false;
-    if (state.progressFrame) cancelAnimationFrame(state.progressFrame);
-    elements.playButton.setAttribute('aria-pressed', 'false');
-    elements.playIcon.textContent = '▶';
-    elements.playLabel.textContent = 'Play timeline';
-    elements.progressBar.style.width = '0%';
-  }
-
-  function togglePlayback() {
-    if (state.playing) stopPlayback();
-    else startPlayback();
-  }
-
-  document.querySelectorAll('.decade-button').forEach((button) => {
-    button.addEventListener('click', () => setDecade(button.dataset.decade));
-  });
-  elements.search.addEventListener('input', (event) => {
-    state.query = event.target.value.trim().toLowerCase();
-    renderGrid();
-  });
-  elements.playButton.addEventListener('click', togglePlayback);
-  $('#previous-mechanic').addEventListener('click', () => selectMechanic(state.selected - 1));
-  $('#next-mechanic').addEventListener('click', () => selectMechanic(state.selected + 1));
-
-  document.addEventListener('keydown', (event) => {
-    const tag = event.target.tagName;
-    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
-    if (isTyping || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      selectMechanic(state.selected + 1);
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      selectMechanic(state.selected - 1);
-    } else if (event.code === 'Space' && tag !== 'BUTTON' && tag !== 'A') {
-      event.preventDefault();
-      togglePlayback();
-    }
+  // ---------------- contents ----------------
+  PLATES.forEach((plate, i) => {
+    const li = document.createElement('li');
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'contents-row';
+    row.innerHTML = `
+      <span class="c-num">${plate.numeral}</span>
+      <span class="c-name">${plate.name}</span>
+      <span class="c-leader" aria-hidden="true"></span>
+      <span class="c-origin">${plate.originGame}, ${plate.originYear}</span>`;
+    row.addEventListener('click', () => scrollToPlate(plate.id));
+    li.appendChild(row);
+    contentsList.appendChild(li);
   });
 
-  // The diagrams are intentionally small, animated editorial sketches rather than game reproductions.
-  const canvas = elements.canvas;
-  const ctx = canvas.getContext('2d');
-  let canvasWidth = 900;
-  let canvasHeight = 560;
-
-  function resizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * ratio);
-    canvas.height = Math.round(rect.height * ratio);
-    canvasWidth = rect.width;
-    canvasHeight = rect.height;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    drawFrame(performance.now());
+  function scrollToPlate(id) {
+    const el = document.getElementById(`plate-${id}`);
+    if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }
 
-  function strokeLine(context, x1, y1, x2, y2, color, width = 1) {
-    context.beginPath();
-    context.moveTo(x1, y1);
-    context.lineTo(x2, y2);
-    context.strokeStyle = color;
-    context.lineWidth = width;
-    context.stroke();
+  // ---------------- ruler ----------------
+  const RULER_MIN = 1972;
+  const RULER_MAX = 2022;
+
+  function pct(year) {
+    return ((year - RULER_MIN) / (RULER_MAX - RULER_MIN)) * 100;
   }
 
-  function circle(context, x, y, radius, color, fill = true) {
-    context.beginPath();
-    context.arc(x, y, radius, 0, Math.PI * 2);
-    if (fill) {
-      context.fillStyle = color;
-      context.fill();
-    } else {
-      context.strokeStyle = color;
-      context.stroke();
-    }
+  const line = document.createElement('div');
+  line.className = 'ruler-line';
+  ruler.appendChild(line);
+
+  for (let y = RULER_MIN; y <= RULER_MAX; y += 1) {
+    if ((y - RULER_MIN) % 2 !== 0 && y % 10 !== 0) continue;
+    const tick = document.createElement('span');
+    const major = y % 10 === 0;
+    tick.className = 'ruler-tick ' + (major ? 'major' : 'minor');
+    tick.style.left = pct(y) + '%';
+    ruler.appendChild(tick);
   }
 
-  function roundedRect(context, x, y, width, height, radius, color, fill = true) {
-    const r = Math.min(radius, width / 2, height / 2);
-    context.beginPath();
-    context.moveTo(x + r, y);
-    context.lineTo(x + width - r, y);
-    context.quadraticCurveTo(x + width, y, x + width, y + r);
-    context.lineTo(x + width, y + height - r);
-    context.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-    context.lineTo(x + r, y + height);
-    context.quadraticCurveTo(x, y + height, x, y + height - r);
-    context.lineTo(x, y + r);
-    context.quadraticCurveTo(x, y, x + r, y);
-    context.closePath();
-    if (fill) {
-      context.fillStyle = color;
-      context.fill();
-    } else {
-      context.strokeStyle = color;
-      context.stroke();
-    }
+  // decade labels under the line
+  for (let y = 1980; y <= 2020; y += 10) {
+    const label = document.createElement('span');
+    label.className = 'ruler-year';
+    label.style.left = pct(y) + '%';
+    label.textContent = y;
+    ruler.appendChild(label);
   }
 
-  function canvasLabel(context, label, x, y, color = '#718077', align = 'left') {
-    context.fillStyle = color;
-    context.font = '10px "Space Grotesk", sans-serif';
-    context.textAlign = align;
-    context.fillText(label, x, y);
-    context.textAlign = 'left';
-  }
+  // stack marks so nearby years never touch (1980 has three, 1981 next door)
+  const levels = [];
+  PLATES.forEach((plate) => {
+    const mark = document.createElement('button');
+    mark.type = 'button';
+    mark.className = 'ruler-mark';
+    mark.textContent = plate.numeral;
+    let level = levels.findIndex((used) => used.every((y) => Math.abs(y - plate.originYear) > 1));
+    if (level === -1) { level = levels.length; levels.push([]); }
+    levels[level].push(plate.originYear);
+    mark.style.left = pct(plate.originYear) + '%';
+    mark.style.top = 56 - level * 28 + 'px';
+    mark.style.setProperty('--stem', 10 + level * 28 + 'px');
+    mark.title = `${plate.numeral} — ${plate.name} · ${plate.originGame}, ${plate.originYear}`;
+    mark.setAttribute('aria-label', mark.title);
+    mark.addEventListener('click', () => scrollToPlate(plate.id));
+    ruler.appendChild(mark);
+  });
 
-  function drawBackground(context, width, height, accent) {
-    context.fillStyle = '#151c17';
-    context.fillRect(0, 0, width, height);
-    context.strokeStyle = 'rgba(216, 250, 114, 0.045)';
-    context.lineWidth = 1;
-    const grid = 38;
-    for (let x = grid; x < width; x += grid) strokeLine(context, x, 0, x, height, 'rgba(216,250,114,0.045)');
-    for (let y = grid; y < height; y += grid) strokeLine(context, 0, y, width, y, 'rgba(216,250,114,0.045)');
-    circle(context, width - 35, 35, 4, accent);
-    canvasLabel(context, 'PLAY ARCHIVE / LIVE SKETCH', 22, 29, '#59665c');
-  }
+  // ---------------- plates ----------------
+  PLATES.forEach((plate) => {
+    const article = document.createElement('article');
+    article.className = 'plate';
+    article.id = `plate-${plate.id}`;
 
-  function drawPong(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const centerX = width / 2;
-    strokeLine(context, centerX, 48, centerX, height - 38, 'rgba(241,240,232,0.18)', 2);
-    canvasLabel(context, '04', width * 0.32, 78, '#59665c', 'center');
-    canvasLabel(context, '02', width * 0.68, 78, '#59665c', 'center');
-    const leftY = height * (0.5 + Math.sin(time * 1.25) * 0.23);
-    const rightY = height * (0.5 + Math.cos(time * 1.1) * 0.23);
-    roundedRect(context, 34, leftY - 48, 9, 96, 4, accent);
-    roundedRect(context, width - 43, rightY - 48, 9, 96, 4, '#f1f0e8');
-    const ballX = width * (0.5 + Math.sin(time * 1.5) * 0.36);
-    const ballY = height * (0.5 + Math.cos(time * 1.9) * 0.29);
-    for (let i = 4; i > 0; i -= 1) {
-      circle(context, ballX - i * 12, ballY + i * 3, 3 + i * 0.5, `rgba(216,250,114,${0.08 + (4 - i) * 0.06})`);
-    }
-    circle(context, ballX, ballY, 9, accent);
-    canvasLabel(context, 'ONE BALL. NO LIMITS.', width / 2, height - 20, '#8b978d', 'center');
-  }
+    const rows = plate.chain
+      .map(
+        (m, i) => `
+      <tr class="prov-row" data-index="${i}" ${i === 0 ? 'aria-selected="true"' : ''}>
+        <td class="prov-year">${m.year}</td>
+        <td><span class="prov-game">${m.game}<small>${m.studio}</small></span></td>
+        <td class="prov-added">${m.added}</td>
+      </tr>`
+      )
+      .join('');
 
-  function drawAlien(context, x, y, scale, color) {
-    roundedRect(context, x - 11 * scale, y - 8 * scale, 22 * scale, 16 * scale, 4 * scale, color);
-    circle(context, x - 6 * scale, y - 2 * scale, 2 * scale, '#151c17');
-    circle(context, x + 6 * scale, y - 2 * scale, 2 * scale, '#151c17');
-    strokeLine(context, x - 8 * scale, y + 8 * scale, x - 13 * scale, y + 14 * scale, color, 2 * scale);
-    strokeLine(context, x + 8 * scale, y + 8 * scale, x + 13 * scale, y + 14 * scale, color, 2 * scale);
-  }
+    const buttons = plate.chain
+      .map(
+        (m, i) =>
+          `<button type="button" data-index="${i}" aria-pressed="${i === 0}">${m.year}</button>`
+      )
+      .join('');
 
-  function drawInvaders(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const offset = Math.sin(time * 1.5) * 8;
-    for (let row = 0; row < 3; row += 1) {
-      for (let column = 0; column < 6; column += 1) {
-        drawAlien(context, width * 0.2 + column * width * 0.12 + offset, 100 + row * 58, 0.85, row === 1 ? '#f1f0e8' : accent);
-      }
-    }
-    const playerX = width * (0.5 + Math.sin(time * 0.9) * 0.3);
-    roundedRect(context, playerX - 15, height - 70, 30, 12, 5, '#f1f0e8');
-    strokeLine(context, playerX, height - 70, playerX, height - 91, '#f1f0e8', 2);
-    const shotY = height - 95 - ((time * 130) % (height * 0.55));
-    strokeLine(context, playerX, shotY, playerX, shotY - 18, accent, 3);
-    canvasLabel(context, 'CLEAR THE WAVE', width / 2, height - 20, '#8b978d', 'center');
-  }
+    article.innerHTML = `
+      <header class="plate-head">
+        <span class="plate-numeral" aria-hidden="true">${plate.numeral}</span>
+        <div>
+          <h2>${plate.name}</h2>
+          <p class="plate-thesis">${plate.thesis}</p>
+        </div>
+        <span class="plate-span">${plate.span}</span>
+      </header>
+      <div class="plate-body">
+        <figure class="plate-fig">
+          <div class="fig-top">
+            <span class="fig-label">PLATE ${plate.numeral} · FIG. 1</span>
+            <span class="fig-year">${plate.chain[0].year}</span>
+          </div>
+          <div class="fig-frame"><canvas height="560" aria-label="Diagram of ${plate.name}, milestone 1 of ${plate.chain.length}"></canvas></div>
+          <figcaption><strong>${plate.chain[0].game}</strong> (${plate.chain[0].studio}) — ${plate.chain[0].added}</figcaption>
+          <div class="evolve" role="group" aria-label="Evolution steps for ${plate.name}">${buttons}</div>
+        </figure>
+        <div class="plate-text">
+          <h3 class="mini-head">Provenance</h3>
+          <table class="prov">
+            <thead><tr><th>Year</th><th>Hand</th><th>What it added</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <aside class="note">
+            <h3>Note from the archive</h3>
+            <p>${plate.note}</p>
+          </aside>
+        </div>
+      </div>`;
 
+    platesRoot.appendChild(article);
 
-  function drawPacman(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const left = width * 0.13;
-    const right = width * 0.87;
-    const top = 65;
-    const bottom = height - 55;
-    context.strokeStyle = '#8cc8ff';
-    context.lineWidth = 3;
-    context.strokeRect(left, top, right - left, bottom - top);
-    strokeLine(context, left + 70, top, left + 70, height * 0.46, '#8cc8ff', 3);
-    strokeLine(context, right - 70, height * 0.54, right - 70, bottom, '#8cc8ff', 3);
-    strokeLine(context, left, height * 0.55, width * 0.43, height * 0.55, '#8cc8ff', 3);
-    strokeLine(context, width * 0.57, height * 0.36, right, height * 0.36, '#8cc8ff', 3);
-    for (let x = left + 22; x < right - 10; x += 30) {
-      circle(context, x, top + 20, 2.5, '#f1f0e8');
-      circle(context, x, bottom - 20, 2.5, '#f1f0e8');
-    }
-    const pacX = width * (0.35 + Math.sin(time * 0.8) * 0.16);
-    const pacY = height * 0.55;
-    const mouth = 0.18 + Math.abs(Math.sin(time * 5)) * 0.22;
-    context.beginPath();
-    context.moveTo(pacX, pacY);
-    context.arc(pacX, pacY, 25, mouth * Math.PI, (2 - mouth) * Math.PI);
-    context.closePath();
-    context.fillStyle = accent;
-    context.fill();
-    const ghostX = width * (0.72 + Math.cos(time * 0.7) * 0.08);
-    const ghostY = height * 0.36 + Math.sin(time * 2) * 8;
-    roundedRect(context, ghostX - 18, ghostY - 18, 36, 38, 14, '#ff7b6b');
-    circle(context, ghostX - 7, ghostY - 3, 4, '#f1f0e8');
-    circle(context, ghostX + 7, ghostY - 3, 4, '#f1f0e8');
-    canvasLabel(context, 'LEARN THE PATTERN', width / 2, height - 20, '#8b978d', 'center');
-  }
+    const canvas = article.querySelector('canvas');
+    const entry = { plate, milestone: 0, visible: false, canvas };
+    state.active.set(canvas, entry);
 
-
-  function block(context, x, y, size, color) {
-    roundedRect(context, x, y, size, size, 2, color);
-    strokeLine(context, x + 4, y + 4, x + size - 4, y + 4, 'rgba(255,255,255,0.18)');
-  }
-
-  function drawTetris(context, width, height, time, mechanic) {
-    const boardWidth = Math.min(190, width * 0.32);
-    const boardHeight = height * 0.68;
-    const boardX = width * 0.5 - boardWidth / 2;
-    const boardY = 55;
-    const size = boardWidth / 6;
-    context.strokeStyle = 'rgba(241,240,232,0.25)';
-    context.strokeRect(boardX, boardY, boardWidth, boardHeight);
-    const colors = ['#ff9b6a', '#8cc8ff', '#d8fa72', '#c39bff'];
-    for (let row = 0; row < 8; row += 1) {
-      for (let column = 0; column < 6; column += 1) {
-        if ((row === 7 && column < 4) || (row === 6 && column === 1) || (row === 5 && column === 4)) {
-          block(context, boardX + column * size + 2, boardY + boardHeight - (row + 1) * size + 2, size - 4, colors[(row + column) % colors.length]);
-        }
-      }
-    }
-    const fallY = boardY + 12 + ((time * 65) % (boardHeight * 0.48));
-    const pieceX = boardX + size * 2;
-    [[0, 0], [1, 0], [2, 0], [1, 1]].forEach(([x, y]) => block(context, pieceX + x * size + 2, fallY + y * size + 2, size - 4, '#d8fa72'));
-    canvasLabel(context, 'NEXT', width * 0.79, 85, '#8b978d');
-    [[0, 0], [1, 0], [2, 0], [2, 1]].forEach(([x, y]) => block(context, width * 0.79 + x * 22, 105 + y * 22, 18, '#8cc8ff'));
-    canvasLabel(context, 'MAKE THE SPACE FIT', width / 2, height - 20, '#8b978d', 'center');
-  }
-
-  function drawMario(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const ground = height - 62;
-    strokeLine(context, 0, ground, width, ground, '#f1f0e8', 3);
-    for (let x = 0; x < width; x += 34) strokeLine(context, x, ground, x + 17, ground + 18, '#59665c');
-    roundedRect(context, width * 0.1, ground - 75, width * 0.22, 16, 2, '#8cc8ff');
-    roundedRect(context, width * 0.63, ground - 115, width * 0.2, 16, 2, '#8cc8ff');
-    roundedRect(context, width * 0.79, ground - 65, 45, 65, 3, '#59a96c');
-    const playerX = width * (0.22 + Math.sin(time * 0.75) * 0.1);
-    const playerY = ground - 38 - Math.abs(Math.sin(time * 3)) * 14;
-    roundedRect(context, playerX - 10, playerY - 13, 20, 26, 3, '#ff9b6a');
-    roundedRect(context, playerX - 12, playerY - 18, 24, 7, 2, '#f1f0e8');
-    circle(context, playerX + 5, playerY - 6, 2, '#151c17');
-    for (let i = 0; i < 3; i += 1) circle(context, width * 0.52 + i * 28, ground - 105 - Math.sin(time * 2 + i) * 5, 7, '#ffe66d', false);
-    canvasLabel(context, 'THE NEXT SCREEN IS A QUESTION', width / 2, height - 20, '#8b978d', 'center');
-  }
-
-  function drawDoom(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const vanishX = width * 0.5;
-    const vanishY = height * 0.46;
-    context.fillStyle = '#1d1918';
-    context.fillRect(0, 0, width, height);
-    [[0, 0], [width, 0], [0, height], [width, height]].forEach(([x, y]) => strokeLine(context, x, y, vanishX, vanishY, '#714b42', 2));
-    const doorWidth = 70 + Math.sin(time * 1.2) * 8;
-    const doorHeight = 110;
-    roundedRect(context, vanishX - doorWidth / 2, vanishY - doorHeight / 2, doorWidth, doorHeight, 2, '#0e120f', false);
-    strokeLine(context, vanishX, vanishY - doorHeight / 2, vanishX, vanishY + doorHeight / 2, accent, 2);
-    circle(context, vanishX, vanishY, 16, accent, false);
-    strokeLine(context, vanishX - 25, vanishY, vanishX + 25, vanishY, accent);
-    strokeLine(context, vanishX, vanishY - 25, vanishX, vanishY + 25, accent);
-    context.fillStyle = '#3b2925';
-    context.beginPath();
-    context.moveTo(width * 0.25, height);
-    context.lineTo(width * 0.39, height * 0.7);
-    context.lineTo(width * 0.47, height * 0.76);
-    context.lineTo(width * 0.4, height);
-    context.closePath();
-    context.fill();
-    canvasLabel(context, 'THE VIEW BECOMES THE PLAYER', width / 2, height - 20, '#a08278', 'center');
-  }
-
-  function drawSims(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const houseX = width * 0.2;
-    const houseY = 75;
-    const houseW = width * 0.6;
-    const houseH = height * 0.62;
-    context.strokeStyle = '#8cc8ff';
-    context.lineWidth = 2;
-    context.strokeRect(houseX, houseY, houseW, houseH);
-    strokeLine(context, houseX + houseW * 0.52, houseY, houseX + houseW * 0.52, houseY + houseH, '#8cc8ff');
-    strokeLine(context, houseX, houseY + houseH * 0.52, houseX + houseW, houseY + houseH * 0.52, '#8cc8ff');
-    roundedRect(context, houseX + 20, houseY + 20, houseW * 0.35, houseH * 0.25, 3, '#2b382e');
-    roundedRect(context, houseX + houseW * 0.62, houseY + houseH * 0.62, houseW * 0.25, houseH * 0.2, 3, '#2b382e');
-    const person = (x, y, color) => {
-      circle(context, x, y - 8, 5, color);
-      roundedRect(context, x - 5, y - 2, 10, 17, 4, color);
+    const setMilestone = (index) => {
+      entry.milestone = index;
+      const m = plate.chain[index];
+      article.querySelector('.fig-label').textContent = `PLATE ${plate.numeral} · FIG. ${index + 1}`;
+      article.querySelector('.fig-year').textContent = m.year;
+      article.querySelector('figcaption').innerHTML =
+        `<strong>${m.game}</strong> (${m.studio}) — ${m.added}`;
+      canvas.setAttribute('aria-label', `Diagram of ${plate.name}, milestone ${index + 1} of ${plate.chain.length}: ${m.game}, ${m.year}`);
+      article.querySelectorAll('.evolve button').forEach((b) =>
+        b.setAttribute('aria-pressed', String(Number(b.dataset.index) === index))
+      );
+      article.querySelectorAll('.prov-row').forEach((r) =>
+        r.setAttribute('aria-selected', String(Number(r.dataset.index) === index))
+      );
+      drawPlate(entry, performance.now() / 1000);
     };
-    person(houseX + houseW * (0.25 + Math.sin(time) * 0.08), houseY + houseH * 0.3, accent);
-    person(houseX + houseW * (0.72 + Math.cos(time * 0.8) * 0.08), houseY + houseH * 0.75, '#ff9b6a');
-    const heartY = houseY - 18 + Math.sin(time * 2) * 5;
-    context.fillStyle = '#ff7b6b';
-    context.font = '20px sans-serif';
-    context.fillText('♥', houseX + houseW * 0.48, heartY);
-    canvasLabel(context, 'SMALL NEEDS. BIG STORIES.', width / 2, height - 20, '#8b978d', 'center');
-  }
 
-  function isoBlock(context, x, y, size, top, left, right) {
-    context.fillStyle = top;
-    context.beginPath();
-    context.moveTo(x, y - size * 0.5);
-    context.lineTo(x + size, y);
-    context.lineTo(x, y + size * 0.5);
-    context.lineTo(x - size, y);
-    context.closePath();
-    context.fill();
-    context.fillStyle = left;
-    context.beginPath();
-    context.moveTo(x - size, y);
-    context.lineTo(x, y + size * 0.5);
-    context.lineTo(x, y + size * 1.25);
-    context.lineTo(x - size, y + size * 0.75);
-    context.closePath();
-    context.fill();
-    context.fillStyle = right;
-    context.beginPath();
-    context.moveTo(x + size, y);
-    context.lineTo(x, y + size * 0.5);
-    context.lineTo(x, y + size * 1.25);
-    context.lineTo(x + size, y + size * 0.75);
-    context.closePath();
-    context.fill();
-  }
+    article.querySelectorAll('.evolve button').forEach((b) =>
+      b.addEventListener('click', () => setMilestone(Number(b.dataset.index)))
+    );
+    article.querySelectorAll('.prov-row').forEach((r) =>
+      r.addEventListener('click', () => setMilestone(Number(r.dataset.index)))
+    );
 
-  function drawMinecraft(context, width, height, time, mechanic) {
-    const size = Math.min(48, width * 0.065);
-    const centerX = width * 0.5;
-    const centerY = height * 0.57;
-    isoBlock(context, centerX - size * 1.2, centerY + size * 0.5, size, '#8fc76c', '#4f7545', '#365c3b');
-    isoBlock(context, centerX + size * 0.8, centerY + size * 0.5, size, '#8fc76c', '#4f7545', '#365c3b');
-    isoBlock(context, centerX - size * 0.2, centerY - size * 0.5, size, '#a8d96c', '#5b814c', '#3f653e');
-    const floatY = centerY - size * 1.8 - Math.sin(time * 2) * 8;
-    isoBlock(context, centerX + size * 1.3, floatY, size * 0.65, '#d8fa72', '#729b4c', '#4e713d');
-    roundedRect(context, centerX - 8, centerY - size * 1.4, 16, 28, 2, '#ff9b6a');
-    circle(context, centerX, centerY - size * 1.4 - 8, 8, '#f1f0e8');
-    canvasLabel(context, 'YOUR WORLD. YOUR RULES.', width / 2, height - 20, '#8b978d', 'center');
-  }
-
-  function drawFortnite(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const centerX = width * 0.5;
-    const centerY = height * 0.5;
-    const maxRadius = Math.min(width, height) * 0.37;
-    const radius = maxRadius * (0.76 + Math.sin(time * 0.8) * 0.12);
-    circle(context, centerX, centerY, maxRadius, 'rgba(140,200,255,0.18)', false);
-    circle(context, centerX, centerY, radius, accent, false);
-    circle(context, centerX, centerY, radius + 7, 'rgba(216,250,114,0.16)', false);
-    const players = [[-0.45, -0.2, '#ff9b6a'], [0.28, -0.35, '#d8fa72'], [0.42, 0.25, '#f1f0e8'], [-0.25, 0.38, '#8cc8ff']];
-    players.forEach(([x, y, color], index) => {
-      const px = centerX + x * maxRadius + Math.sin(time + index) * 5;
-      const py = centerY + y * maxRadius + Math.cos(time + index) * 5;
-      circle(context, px, py, 6, color);
-      strokeLine(context, px, py + 6, px, py + 16, color, 3);
+    // first paint after layout
+    requestAnimationFrame(() => {
+      fitCanvas(canvas);
+      drawPlate(entry, 0);
     });
-    canvasLabel(context, 'THE ARENA IS SHRINKING', width / 2, height - 20, '#8b978d', 'center');
+  });
+
+  // ---------------- canvas plumbing ----------------
+  function fitCanvas(canvas) {
+    const width = canvas.clientWidth || 640;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const height = Math.round(width * 0.64);
+    const bw = Math.round(width * dpr);
+    const bh = Math.round(height * dpr);
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    canvas.style.height = height + 'px';
   }
 
-  function drawCrew(context, x, y, scale, color, facing = 1) {
-    roundedRect(context, x - 13 * scale, y - 25 * scale, 26 * scale, 38 * scale, 12 * scale, color);
-    roundedRect(context, x - 9 * scale, y - 21 * scale, 18 * scale, 10 * scale, 4 * scale, '#b9e5ef');
-    circle(context, x + facing * 5 * scale, y - 17 * scale, 2 * scale, '#151c17');
-    strokeLine(context, x - 7 * scale, y + 12 * scale, x - 9 * scale, y + 25 * scale, color, 5 * scale);
-    strokeLine(context, x + 7 * scale, y + 12 * scale, x + 9 * scale, y + 25 * scale, color, 5 * scale);
-    strokeLine(context, x + facing * 12 * scale, y - 4 * scale, x + facing * 23 * scale, y - 4 * scale, color, 5 * scale);
+  function drawPlate(entry, t) {
+    const { canvas, plate, milestone } = entry;
+    const scene = window.SCENES[plate.id];
+    if (!scene) return;
+    fitCanvas(canvas);
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.width / dpr;
+    const h = canvas.height / dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    scene(ctx, w, h, t, milestone, { INK, SOFT, FAINT, RED, BLUE, mono: window.SCENES.mono });
+    ctx.restore();
   }
 
-  function drawAmongUs(context, width, height, time, mechanic) {
-    const centerX = width * 0.5;
-    const centerY = height * 0.53;
-    context.fillStyle = 'rgba(255,155,106,0.08)';
-    context.beginPath();
-    context.moveTo(width * 0.25, height * 0.35);
-    context.lineTo(width * 0.62, height * 0.15);
-    context.lineTo(width * 0.62, height * 0.65);
-    context.closePath();
-    context.fill();
-    drawCrew(context, width * 0.25, centerY, 1.25, '#8cc8ff', 1);
-    drawCrew(context, width * 0.48, centerY + 20, 1.25, '#d8fa72', -1);
-    drawCrew(context, width * 0.73, centerY - 10, 1.25, '#ff7b6b', -1);
-    roundedRect(context, centerX - 28, height - 75, 56, 25, 4, '#59665c', false);
-    for (let x = centerX - 18; x <= centerX + 18; x += 12) strokeLine(context, x, height - 69, x, height - 56, '#59665c', 2);
-    canvasLabel(context, 'WHO CAN YOU TRUST?', width / 2, height - 20, '#8b978d', 'center');
+  // visibility: only animate what is on screen
+  const io = new IntersectionObserver(
+    (records) => {
+      records.forEach((rec) => {
+        const entry = state.active.get(rec.target);
+        if (entry) entry.visible = rec.isIntersecting;
+      });
+    },
+    { rootMargin: '120px 0px' }
+  );
+  state.active.forEach((entry, canvas) => io.observe(canvas));
+
+  let start = 0;
+  function frame(now) {
+    if (!start) start = now;
+    const t = reduceMotion ? 2.2 : (now - start) / 1000;
+    state.active.forEach((entry) => {
+      if (entry.visible) drawPlate(entry, t);
+    });
+    requestAnimationFrame(frame);
   }
 
-  const scenes = {
-    pong: drawPong,
-    invaders: drawInvaders,
-    pacman: drawPacman,
-    tetris: drawTetris,
-    mario: drawMario,
-    doom: drawDoom,
-    sims: drawSims,
-    minecraft: drawMinecraft,
-    fortnite: drawFortnite,
-    amongus: drawAmongUs,
-  };
-
-  function drawFrame(now) {
-    if (!ctx) return;
-    const mechanic = currentMechanic();
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-    drawBackground(ctx, canvasWidth, canvasHeight, mechanic.color);
-    const scene = scenes[mechanic.scene] || drawPong;
-    scene(ctx, canvasWidth, canvasHeight, now / 1000, mechanic);
-  }
-
-  function animateCanvas(now) {
-    drawFrame(now);
-    if (!reduceMotion) requestAnimationFrame(animateCanvas);
-  }
-
-  renderTimeline();
-  renderGrid();
-  updateDetail();
-  resizeCanvas();
-  if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(resizeCanvas);
-    observer.observe(canvas);
+  if (reduceMotion) {
+    // one static pass plus redraw on milestone change
+    state.active.forEach((entry) => drawPlate(entry, 2.2));
+    window.addEventListener('resize', () => state.active.forEach((e) => drawPlate(e, 2.2)));
   } else {
-    window.addEventListener('resize', resizeCanvas);
+    requestAnimationFrame(frame);
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => state.active.forEach((e) => drawPlate(e, (performance.now() - start) / 1000)), 120);
+    });
   }
-  requestAnimationFrame(animateCanvas);
 })();

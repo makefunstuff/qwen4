@@ -1,30 +1,34 @@
-# Play Archive
+# Rules of Play — The Play Archive
 
-An interactive, dependency-free website about ten historical game mechanics, from Pong (1972) to Among Us (2018).
+A field catalogue of ten game mechanics and the games that actually made
+them, 1972 to now. Styled as a printed museum catalogue: paper, ink,
+schematic plates, provenance tables.
 
-## Run it
+## What it is
 
-Open `index.html` in a modern browser, or serve this directory locally:
+- **Ten plates**, one per mechanic: The High Score, The Power-up, The
+  Jump, Scrolling the World, Saving the Game, Stealth, The First Person,
+  Real-time Strategy, The Procedural & the Fatal, The Open World.
+- Each plate carries a **provenance chain** (first hand, later hands —
+  Space Invaders → Phoenix → Gamerscore → Wordle) and a clickable
+  **evolution scrubber**: every milestone redraws its own schematic
+  plate on canvas.
+- A **note from the archive** per plate crossing out the popular myth
+  (Doom did not invent the first person; Dune II was not the first RTS;
+  Fortnite did not invent the battle royale).
+- **Smaller plates**: QTEs, the Konami Code, social deduction,
+  Metroidvania, regen health, achievements, the dialogue wheel, the
+  battle-royale chain, gacha.
 
-```sh
-python3 -m http.server 8000
-```
+## How it works
 
-Then visit `http://localhost:8000`.
+Plain static files, no build step, no dependencies (system-available
+Google Fonts with serif/mono fallbacks):
 
-## Interactions
+- `index.html` — the catalogue shell
+- `app.js` — the plate data (dates, hands, notes) and the UI machinery
+- `scenes.js` — the canvas plate drawings, one scene per milestone
+- `styles.css` — the printed-catalogue styling
 
-- Select any point on the timeline or any archive card to update the spotlight.
-- Filter the archive by decade or search by mechanic, game, studio, or category.
-- Use **Play timeline** to advance automatically every five seconds.
-- Use the previous/next buttons or the left/right arrow keys to move through the archive.
-- Press the space bar to start or pause playback when a control is not focused.
-- The canvas diagrams animate in 2D and respect the operating system's reduced-motion preference.
-
-## Files
-
-- `index.html` — page structure and content
-- `styles.css` — responsive visual design
-- `app.js` — mechanic data, interactions, playback, and canvas diagrams
-
-The selection is an editorial overview rather than a definitive ranking. Diagrams are original animated sketches, not reproductions of the original games.
+Dates give the original (often Japan-first) release; genuinely disputed
+priorities are marked "credited". Corrections welcome.
