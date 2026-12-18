@@ -1,30 +1,47 @@
-# Play Archive
+# Play Archive — The Long Rally
 
-An interactive, dependency-free website about ten historical game mechanics, from Pong (1972) to Among Us (2018).
+An interactive exhibit, not a page: **The Long Rally** is a single horizontal traverse through
+fifty years of game mechanics, from Pong (1972) to Among Us (2018). There is no scrolling
+article — you *travel* through time.
+
+## How to move
+
+- **Drag** anywhere (mouse or touch), **scroll** the wheel, or use **← / →** (Home / End jump to the ends).
+- Click a **year tick** on the bottom rail to travel straight to a decade-stop.
+- Deep links work: `?level=4` opens the fourth mechanic.
+
+## What you get per stop
+
+- A **plate**: oversized Anton display type over a giant watermark of the interpolated year —
+  the year counter counts between stops as you drag, and the whole palette (frame, watermark,
+  rail, tags) morphs continuously with the decade in view.
+- A **live diagram** in a hard-shadowed frame. Three of them are playable toys:
+  - **Pong** — your mouse is the left paddle, against a weak CPU.
+  - **Space Invaders** — mouse steers, click fires, waves escalate.
+  - **Pac-Man** — mouse steers, eat the dots, dodge the ghosts.
+  The remaining seven diagrams react to your cursor (the corridor looks around, the storm
+  follows you, the crew watches, and so on).
+
+## Design notes
+
+- Flat poster colour-blocking and one accent per era — no neon glow, no scanlines, no blinking.
+- Anton (display) + Space Grotesk (body) + system mono (labels).
+- Reduced motion: travel snaps, autonomous animation freezes; cursor-driven interaction stays.
+- Dependency-free: one HTML file, one stylesheet, one script.
 
 ## Run it
 
-Open `index.html` in a modern browser, or serve this directory locally:
+Open `index.html` in a modern browser, or serve this directory:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
-
-## Interactions
-
-- Select any point on the timeline or any archive card to update the spotlight.
-- Filter the archive by decade or search by mechanic, game, studio, or category.
-- Use **Play timeline** to advance automatically every five seconds.
-- Use the previous/next buttons or the left/right arrow keys to move through the archive.
-- Press the space bar to start or pause playback when a control is not focused.
-- The canvas diagrams animate in 2D and respect the operating system's reduced-motion preference.
-
 ## Files
 
-- `index.html` — page structure and content
-- `styles.css` — responsive visual design
-- `app.js` — mechanic data, interactions, playback, and canvas diagrams
+- `index.html` — masthead, exhibit shell, rail
+- `styles.css` — poster layout, era theming, responsive + reduced-motion rules
+- `app.js` — mechanic data, travel engine, pointer input, scene library, playable toys
 
-The selection is an editorial overview rather than a definitive ranking. Diagrams are original animated sketches, not reproductions of the original games.
+The selection is an editorial trail rather than a definitive ranking. Diagrams are original
+animated sketches, not reproductions of the original games.
