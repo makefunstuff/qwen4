@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fever Diary — how a body fights a virus</title>
+<meta name="description" content="A three.js explainer: fourteen days of a coronavirus infection, told from inside the body — what each symptom means, and how a sick person turns the corner or goes under.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23e05545'/%3E%3Ccircle cx='8' cy='8' r='1.6' fill='%23e05545'/%3E%3Cpath d='M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M13 3l-1.4 1.4M4.4 11.6L3 13' stroke='%23e05545'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="mast-top"><span>An explainer in three dimensions</span><span class="mid">·</span><span>fourteen days</span><span class="mid">·</span><span>one virus</span></div>
+    <h1>Fever Diary</h1>
+    <p class="mast-sub">How a body fights a virus — day by day — and what each symptom is actually telling you.
+    Told with SARS-CoV-2, but the shape of the story is the shape of most viral infections.</p>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage-col" aria-label="The infection, viewed from inside">
+      <div class="stage-frame">
+        <canvas id="stage" aria-label="Three-dimensional view of the airway tissue during infection"></canvas>
+        <div id="annotations" aria-hidden="true"></div>
+        <div class="stage-hud">
+          <span class="chip">Day <b id="hud-day">0.0</b></span>
+          <span class="chip phase" id="hud-phase">—</span>
+          <span class="chip o2 hidden" id="o2-chip">SpO₂ 97%</span>
+        </div>
+        <div class="gl-fallback">
+          <p>This page needs WebGL, which this browser has declined to offer.<br>
+          The diary below — the days, the symptoms, the meanings — remains readable.</p>
+        </div>
+        <div class="endcard hidden" id="endcard" role="status">
+          <h2 id="end-title">—</h2>
+          <p id="end-text">—</p>
+          <div class="end-actions" id="end-actions"></div>
+        </div>
+      </div>
+
+      <div class="transport" id="transport">
+        <button type="button" id="btn-play" class="play" aria-pressed="false">Play</button>
+        <button type="button" id="btn-restart" title="Restart (R)">↺</button>
+        <input type="range" id="scrub" min="0" max="14" step="0.01" value="0"
+               aria-label="Day of the infection">
+        <div class="speeds" role="group" aria-label="Playback speed">
+          <button type="button" data-speed="0.5">0.5×</button>
+          <button type="button" data-speed="1" class="on">1×</button>
+          <button type="button" data-speed="2">2×</button>
+        </div>
+        <div class="outcome" role="group" aria-label="How the story goes">
+          <span class="outcome-label">ending:</span>
+          <button type="button" data-outcome="recover" class="on">recovers</button>
+          <button type="button" data-outcome="worsen">worsens</button>
+        </div>
+      </div>
+
+      <p class="stat-line" id="stat-line" aria-hidden="true"></p>
+
+      <div class="chart-wrap">
+        <canvas id="chart" aria-label="Curves of viral load, immune response and inflammation over the fourteen days"></canvas>
+        <div class="chart-legend">
+          <span class="key"><i style="background:#e05545"></i>viral load</span>
+          <span class="key"><i style="background:#58b368"></i>immune response</span>
+          <span class="key"><i style="background:#e8a13c"></i>inflammation — what you feel</span>
+          <span class="key o2key"><i class="dash"></i>blood oxygen (worsening road)</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
+
+      <section class="narrative" id="narrative" aria-live="polite">
+        <h2 id="ph-title">—</h2>
+        <p id="ph-text">—</p>
+        <h3>What the person feels — and what it means</h3>
+        <ul class="symptoms" id="symptoms"></ul>
+        <h3>Underneath</h3>
+        <ul class="inside" id="inside"></ul>
+      </section>
+
+      <section class="legend" aria-label="Legend">
+        <h3>In the frame</h3>
+        <ul>
+          <li><i class="sw virus"></i>SARS-CoV-2 — spike proteins, RNA inside</li>
+          <li><i class="sw receptor"></i>ACE2 receptor — the door the spike turns in</li>
+          <li><i class="sw healthy"></i>healthy epithelium cell</li>
+          <li><i class="sw infected"></i>infected cell — a virus factory</li>
+          <li><i class="sw damaged"></i>damaged cell (the worsening road)</li>
+          <li><i class="sw macro"></i>macrophage / neutrophil — first responders</li>
+          <li><i class="sw tcell"></i>T cell — CD8 squads kill infected cells</li>
+          <li><i class="sw plasma"></i>plasma cell — antibody factory</li>
+          <li><i class="sw antibody"></i>antibody — a tag that neutralises</li>
+          <li><i class="sw signal"></i>interferon / cytokine — the alarm</li>
+        </ul>
+      </section>
+    </aside>
+
+  </main>
+
+  <footer class="colophon">
+    <p id="footnote"></p>
+    <p class="fine">Rendered with three.js — every cell, virus and antibody is geometry, nothing is downloaded or photographed.
+    A simplification for explanation, not a model of any individual. ·
+    <a href="../">← all demos</a></p>
+  </footer>
+
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
