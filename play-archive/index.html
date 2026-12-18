@@ -3,80 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="An interactive history of ten game mechanics that changed the way we play, from Pong to Among Us." />
-    <meta name="theme-color" content="#14100b" />
-    <title>Play Archive — A History of Game Mechanics</title>
+    <meta name="description" content="Play Archive — an arcade cabinet of ten game mechanics that changed how we play, from Pong to Among Us." />
+    <meta name="theme-color" content="#10131c" />
+    <title>Play Archive — An Arcade Table of Game Mechanics</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="page-grain" aria-hidden="true"></div>
 
-    <header class="site-header">
-      <a class="brand" href="#top" aria-label="Play Archive home">
-        <span class="brand-mark" aria-hidden="true">PA</span>
-        <span>PLAY ARCHIVE</span>
-      </a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="#timeline">The timeline</a>
-        <a href="#archive">All mechanics</a>
-        <a href="#about">About</a>
-      </nav>
-      <a class="header-cta" href="#timeline">Start exploring <span aria-hidden="true">↗</span></a>
-    </header>
-
-    <main>
-      <section class="hero" id="top">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-line"></span> AN INTERACTIVE HISTORY OF PLAY</p>
-          <h1>Games changed.<br /><em>How we play</em> didn’t.</h1>
-          <p class="hero-intro">Ten mechanics. Five decades. A visual expedition through the ideas that turned pixels into playgrounds.</p>
-          <a class="primary-button" href="#timeline">Open the timeline <span aria-hidden="true">↓</span></a>
+    <div class="cabinet">
+      <header class="marquee">
+        <div class="marquee-left">
+          <span class="brand-mark" aria-hidden="true">PA</span>
+          <span class="marquee-title">PLAY ARCHIVE</span>
         </div>
-        <div class="hero-aside">
-          <div class="hero-orbit" aria-hidden="true">
-            <div class="orbit-ring orbit-ring-one"></div>
-            <div class="orbit-ring orbit-ring-two"></div>
-            <div class="orbit-core">PLAY<br />THROUGH<br />TIME</div>
-            <span class="orbit-spark spark-one">✦</span>
-            <span class="orbit-spark spark-two">✦</span>
-          </div>
-          <div class="hero-stats">
-            <div><strong>10</strong><span>landmark mechanics</span></div>
-            <div><strong>50<span>+</span></strong><span>years of play</span></div>
-          </div>
+        <div class="marquee-center" aria-hidden="true">
+          <span class="coin-blink">INSERT COIN</span>
         </div>
-      </section>
-
-      <section class="timeline-section" id="timeline">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span class="eyebrow-line"></span> 01 / THE TIMELINE</p>
-            <h2>Ten ideas that changed<br />the rules.</h2>
-          </div>
-          <p class="section-note">Select a moment, follow the decades,<br />or let the archive play itself.</p>
+        <div class="marquee-right">
+          <span class="marquee-stat"><strong>10</strong> LEVELS</span>
+          <span class="marquee-stat"><strong>50+</strong> YEARS</span>
+          <button class="levels-button" id="level-select-toggle" type="button" aria-expanded="false" aria-controls="level-select">LEVELS</button>
         </div>
+      </header>
 
-        <div class="timeline-controls">
-          <div class="decade-nav" role="group" aria-label="Filter mechanics by decade">
-            <button class="decade-button active" data-decade="all" type="button">All decades</button>
-            <button class="decade-button" data-decade="1970s" type="button">1970s</button>
-            <button class="decade-button" data-decade="1980s" type="button">1980s</button>
-            <button class="decade-button" data-decade="1990s" type="button">1990s</button>
-            <button class="decade-button" data-decade="2000s" type="button">2000s</button>
-            <button class="decade-button" data-decade="2010s" type="button">2010s</button>
-          </div>
-          <button class="play-button" id="play-timeline" type="button" aria-pressed="false">
-            <span class="play-icon" id="play-icon" aria-hidden="true">▶</span>
-            <span id="play-label">Play timeline</span>
-          </button>
-        </div>
-
-        <div class="timeline-track" id="timeline-track" aria-label="Mechanic timeline">
-          <div class="timeline-line" aria-hidden="true"></div>
-          <!-- Timeline stops are generated from the mechanics archive. -->
-        </div>
-
-        <div class="spotlight" id="spotlight">
+      <main class="stage">
+        <section class="screen-wrap" id="spotlight" aria-label="Mechanic screen">
           <div class="visual-panel">
             <div class="panel-topline">
               <span id="visual-label">MECHANIC 01</span>
@@ -94,7 +46,7 @@
               <span id="detail-year">1972</span>
               <span id="detail-era">1970s</span>
             </div>
-            <h3 id="detail-title">Reflex &amp; rally</h3>
+            <h2 id="detail-title">Reflex &amp; rally</h2>
             <p class="detail-game" id="detail-game">Pong · Atari, 1972</p>
             <p class="detail-description" id="detail-description">Two paddles, one ball, and a duel that turned a simple bounce into a shared language of play.</p>
             <div class="detail-fact">
@@ -103,20 +55,40 @@
             </div>
             <div class="detail-tags" id="detail-tags"></div>
             <div class="detail-navigation">
-              <button id="previous-mechanic" type="button" aria-label="Previous mechanic">← <span>Previous</span></button>
+              <button id="previous-mechanic" type="button" aria-label="Previous mechanic">← PREV</button>
               <span id="detail-count">01 / 10</span>
-              <button id="next-mechanic" type="button" aria-label="Next mechanic"><span>Next</span> →</button>
+              <button id="next-mechanic" type="button" aria-label="Next mechanic">NEXT →</button>
             </div>
           </article>
-        </div>
-        <div class="timeline-progress" aria-hidden="true"><span id="timeline-progress-bar"></span></div>
-      </section>
+        </section>
 
-      <section class="archive-section" id="archive">
-        <div class="section-heading archive-heading">
-          <div>
-            <p class="eyebrow"><span class="eyebrow-line"></span> 02 / THE FULL ARCHIVE</p>
-            <h2>Find your next<br />favorite mechanic.</h2>
+        <div class="hud">
+          <div class="decade-nav" role="group" aria-label="Filter mechanics by decade">
+            <button class="decade-button active" data-decade="all" type="button">ALL</button>
+            <button class="decade-button" data-decade="1970s" type="button">70s</button>
+            <button class="decade-button" data-decade="1980s" type="button">80s</button>
+            <button class="decade-button" data-decade="1990s" type="button">90s</button>
+            <button class="decade-button" data-decade="2000s" type="button">00s</button>
+            <button class="decade-button" data-decade="2010s" type="button">10s</button>
+          </div>
+          <button class="play-button" id="play-timeline" type="button" aria-pressed="false">
+            <span class="play-icon" id="play-icon" aria-hidden="true">▶</span>
+            <span id="play-label">PLAY TIMELINE</span>
+          </button>
+        </div>
+
+        <div class="timeline-track" id="timeline-track" aria-label="Mechanic timeline">
+          <div class="timeline-line" aria-hidden="true"></div>
+        </div>
+
+        <div class="timeline-progress" aria-hidden="true"><span id="timeline-progress-bar"></span></div>
+      </main>
+
+      <div class="level-select" id="level-select" role="dialog" aria-modal="true" aria-label="Level select" hidden>
+        <div class="level-select-head">
+          <div class="level-select-title">
+            <p class="eyebrow">LEVEL SELECT</p>
+            <h2>Ten mechanics.<br />Ten levels.</h2>
           </div>
           <label class="search-field" for="mechanic-search">
             <span aria-hidden="true">⌕</span>
@@ -125,31 +97,23 @@
         </div>
         <div class="archive-toolbar">
           <span id="archive-count">10 mechanics</span>
-          <span class="archive-hint">Click a card to bring it into focus <span aria-hidden="true">↗</span></span>
+          <span class="archive-hint">Click a level to jump to it <span aria-hidden="true">↗</span></span>
         </div>
         <div class="mechanic-grid" id="mechanic-grid"></div>
-        <p class="empty-state" id="empty-state" hidden>No mechanics match that search. Try another word or clear the filters.</p>
-      </section>
+        <p class="empty-state" id="empty-state" hidden>No mechanics match that search. Try another word.</p>
+        <button class="levels-close" id="level-select-close" type="button">CLOSE LEVEL SELECT</button>
+      </div>
+    </div>
 
-      <section class="about-section" id="about">
-        <div class="about-stamp" aria-hidden="true">PA<br /><span>EST. 1972</span></div>
-        <div>
-          <p class="eyebrow"><span class="eyebrow-line"></span> 03 / ABOUT THE ARCHIVE</p>
-          <h2>A field guide to<br /><em>playful thinking.</em></h2>
-        </div>
-        <div class="about-copy">
-          <p>This is an editorial selection of ten landmark mechanics — not a definitive ranking. Each one marks a shift in how players move, think, compete, create, or connect.</p>
-          <p>Use the timeline to travel through time, filter by decade, or search the full archive. The diagrams are animated sketches, not reproductions of the original games.</p>
-          <span class="about-signoff">STAY CURIOUS. KEEP PLAYING. <span aria-hidden="true">✦</span></span>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">PA</span><span>PLAY ARCHIVE</span></a>
-      <p>An interactive experiment in game history.</p>
-      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
-    </footer>
+    <div class="start-overlay" id="start-overlay">
+      <div class="start-card">
+        <p class="eyebrow">AN ARCADE TABLE OF PLAY</p>
+        <h1>TEN LESSONS<br />FROM THE<br /><span>ARCADE FLOOR</span></h1>
+        <p class="start-copy">Ten landmark game mechanics, five decades, one table. Pick a level — watch the diagram, read the shift, and press through the history of play.</p>
+        <button class="primary-button" id="start-button" type="button">INSERT COIN <span aria-hidden="true">▶</span></button>
+        <p class="start-hint">ARROWS — CHANGE LEVEL · SPACE — PLAY TIMELINE</p>
+      </div>
+    </div>
 
     <script src="app.js"></script>
   </body>
