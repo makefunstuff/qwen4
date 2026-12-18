@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRIFT — a generative ambient music box · qwen4</title>
+<meta name="description" content="Generative ambient music: four weathers of sound and light, made only with the Web Audio API and canvas. No samples, no libraries, never quite the same twice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c1016'/%3E%3Cpath d='M4 20c3-6 5 4 8-2s5 4 8-2 5 4 8-2' stroke='%237fb8d4' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='10' r='2.4' fill='%23e8a15c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <!-- start gate: browsers need a gesture before any sound -->
+  <div id="overlay">
+    <div class="gate">
+      <h1>DRIFT</h1>
+      <p class="tag">a generative ambient music box — four weathers, never the same twice</p>
+      <p class="how">sound &amp; picture made only with the Web&nbsp;Audio API and canvas.<br>no samples, no libraries, no two moments alike.</p>
+      <button id="startbtn" type="button">begin</button>
+      <p class="gatehint">headphones recommended &middot; keys <b>1</b>&thinsp;&ndash;&thinsp;<b>4</b> change the weather</p>
+    </div>
+  </div>
+
+  <!-- control surface -->
+  <div id="ui">
+    <div class="row weathers" id="weatherbtns" role="group" aria-label="Weather"></div>
+    <div class="row controls">
+      <div class="vol">
+        <label for="volume">volume</label>
+        <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Master volume">
+      </div>
+      <div class="seedbox">
+        <label for="seedinput">seed</label>
+        <input id="seedinput" type="text" spellcheck="false" autocomplete="off" aria-label="Seed">
+        <button id="rerollbtn" type="button" title="roll a new seed" aria-label="Roll a new seed">&#8635;</button>
+        <button id="sharebtn" type="button" title="copy a link to this moment"><span class="sharelabel">share</span></button>
+      </div>
+      <div id="nowplaying" class="nowplaying" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
