@@ -12,7 +12,7 @@
       description: 'Two paddles, one ball, and a duel that turned a simple bounce into a shared language of play.',
       shift: 'Arcade cabinets made skill visible to anyone watching.',
       tags: ['One-on-one', 'Real-time', 'Arcade'],
-      color: '#d8fa72',
+      color: '#ffb648',
       scene: 'pong',
       caption: 'REFLEX / RALLY',
     },
@@ -26,7 +26,7 @@
       description: 'A wall of invaders, a single cannon, and the irresistible pull of one more high score.',
       shift: 'Difficulty became a rhythm: clear a wave, raise the stakes.',
       tags: ['Wave-based', 'Score chase', 'Arcade'],
-      color: '#8cc8ff',
+      color: '#7fc4c0',
       scene: 'invaders',
       caption: 'WAVE / SCORE',
     },
@@ -40,7 +40,7 @@
       description: 'Eat, evade, and learn the geography of a maze while a cast of ghosts gives it a personality.',
       shift: 'Play became about reading patterns and outsmarting characters.',
       tags: ['Navigation', 'Characters', 'Arcade'],
-      color: '#ffe66d',
+      color: '#f4d35e',
       scene: 'pacman',
       caption: 'MAZE / PURSUIT',
     },
@@ -54,7 +54,7 @@
       description: 'Simple shapes, endless combinations, and a spatial problem that is impossible to put down.',
       shift: 'A universal puzzle made spatial reasoning feel like play.',
       tags: ['Spatial puzzle', 'Endless', 'Portable'],
-      color: '#ff9b6a',
+      color: '#ff8a3d',
       scene: 'tetris',
       caption: 'FIT / FALL / CLEAR',
     },
@@ -68,7 +68,7 @@
       description: 'Run, jump, and explore a world built one screen at a time — with a hidden route around every corner.',
       shift: 'Level design became a vocabulary of movement and discovery.',
       tags: ['Exploration', 'Level design', 'Console'],
-      color: '#8cc8ff',
+      color: '#7fc4c0',
       scene: 'mario',
       caption: 'RUN / JUMP / EXPLORE',
     },
@@ -82,7 +82,7 @@
       description: 'A doorway into a 3D world where the player is not watching a character, but inhabiting the view.',
       shift: 'Perspective turned the player into the camera and the protagonist.',
       tags: ['3D world', 'Perspective', 'Shooter'],
-      color: '#ff7b6b',
+      color: '#e86a4e',
       scene: 'doom',
       caption: 'ENTER / LOOK / ACT',
     },
@@ -96,7 +96,7 @@
       description: 'Build a home, shape a routine, and let tiny needs and relationships emerge from a larger system.',
       shift: 'Games became places to tell stories through systems, not scripts.',
       tags: ['Simulation', 'Emergent story', 'PC'],
-      color: '#d8fa72',
+      color: '#ffb648',
       scene: 'sims',
       caption: 'BUILD / OBSERVE / EMERGE',
     },
@@ -110,7 +110,7 @@
       description: 'A world made of blocks, with no single correct path — only the tools to build, explore, and share.',
       shift: 'The player became the world designer and the story author.',
       tags: ['Creation', 'Open world', 'Community'],
-      color: '#a8d96c',
+      color: '#8fc96f',
       scene: 'minecraft',
       caption: 'BUILD / BREAK / CREATE',
     },
@@ -124,7 +124,7 @@
       description: 'Drop in, scavenge, adapt, and survive as the playable space shrinks around the final few.',
       shift: 'A shared arena turned every match into a race for the last position.',
       tags: ['Competitive', 'Shrinking arena', 'Multiplayer'],
-      color: '#8cc8ff',
+      color: '#7fc4c0',
       scene: 'fortnite',
       caption: 'DROP / ADAPT / SURVIVE',
     },
@@ -138,7 +138,7 @@
       description: 'Complete the tasks, watch the crew, and decide who can be trusted when information is imperfect.',
       shift: 'The game became a conversation about trust as much as a contest.',
       tags: ['Social', 'Deduction', 'Multiplayer'],
-      color: '#ff9b6a',
+      color: '#ff8a3d',
       scene: 'amongus',
       caption: 'TASK / WATCH / ACCUSE',
     },
@@ -400,7 +400,7 @@
     }
   }
 
-  function canvasLabel(context, label, x, y, color = '#718077', align = 'left') {
+  function canvasLabel(context, label, x, y, color = '#6f6455', align = 'left') {
     context.fillStyle = color;
     context.font = '10px "Space Grotesk", sans-serif';
     context.textAlign = align;
@@ -409,40 +409,40 @@
   }
 
   function drawBackground(context, width, height, accent) {
-    context.fillStyle = '#151c17';
+    context.fillStyle = '#191410';
     context.fillRect(0, 0, width, height);
     context.strokeStyle = 'rgba(216, 250, 114, 0.045)';
     context.lineWidth = 1;
     const grid = 38;
-    for (let x = grid; x < width; x += grid) strokeLine(context, x, 0, x, height, 'rgba(216,250,114,0.045)');
-    for (let y = grid; y < height; y += grid) strokeLine(context, 0, y, width, y, 'rgba(216,250,114,0.045)');
+    for (let x = grid; x < width; x += grid) strokeLine(context, x, 0, x, height, 'rgba(255,182,72,0.045)');
+    for (let y = grid; y < height; y += grid) strokeLine(context, 0, y, width, y, 'rgba(255,182,72,0.045)');
     circle(context, width - 35, 35, 4, accent);
-    canvasLabel(context, 'PLAY ARCHIVE / LIVE SKETCH', 22, 29, '#59665c');
+    canvasLabel(context, 'PLAY ARCHIVE / LIVE SKETCH', 22, 29, '#6f6455');
   }
 
   function drawPong(context, width, height, time, mechanic) {
     const accent = mechanic.color;
     const centerX = width / 2;
     strokeLine(context, centerX, 48, centerX, height - 38, 'rgba(241,240,232,0.18)', 2);
-    canvasLabel(context, '04', width * 0.32, 78, '#59665c', 'center');
-    canvasLabel(context, '02', width * 0.68, 78, '#59665c', 'center');
+    canvasLabel(context, '04', width * 0.32, 78, '#6f6455', 'center');
+    canvasLabel(context, '02', width * 0.68, 78, '#6f6455', 'center');
     const leftY = height * (0.5 + Math.sin(time * 1.25) * 0.23);
     const rightY = height * (0.5 + Math.cos(time * 1.1) * 0.23);
     roundedRect(context, 34, leftY - 48, 9, 96, 4, accent);
-    roundedRect(context, width - 43, rightY - 48, 9, 96, 4, '#f1f0e8');
+    roundedRect(context, width - 43, rightY - 48, 9, 96, 4, '#efe6d5');
     const ballX = width * (0.5 + Math.sin(time * 1.5) * 0.36);
     const ballY = height * (0.5 + Math.cos(time * 1.9) * 0.29);
     for (let i = 4; i > 0; i -= 1) {
-      circle(context, ballX - i * 12, ballY + i * 3, 3 + i * 0.5, `rgba(216,250,114,${0.08 + (4 - i) * 0.06})`);
+      circle(context, ballX - i * 12, ballY + i * 3, 3 + i * 0.5, `rgba(255,182,72,${0.08 + (4 - i) * 0.06})`);
     }
     circle(context, ballX, ballY, 9, accent);
-    canvasLabel(context, 'ONE BALL. NO LIMITS.', width / 2, height - 20, '#8b978d', 'center');
+    canvasLabel(context, 'ONE BALL. NO LIMITS.', width / 2, height - 20, '#a89c86', 'center');
   }
 
   function drawAlien(context, x, y, scale, color) {
     roundedRect(context, x - 11 * scale, y - 8 * scale, 22 * scale, 16 * scale, 4 * scale, color);
-    circle(context, x - 6 * scale, y - 2 * scale, 2 * scale, '#151c17');
-    circle(context, x + 6 * scale, y - 2 * scale, 2 * scale, '#151c17');
+    circle(context, x - 6 * scale, y - 2 * scale, 2 * scale, '#191410');
+    circle(context, x + 6 * scale, y - 2 * scale, 2 * scale, '#191410');
     strokeLine(context, x - 8 * scale, y + 8 * scale, x - 13 * scale, y + 14 * scale, color, 2 * scale);
     strokeLine(context, x + 8 * scale, y + 8 * scale, x + 13 * scale, y + 14 * scale, color, 2 * scale);
   }
@@ -452,15 +452,15 @@
     const offset = Math.sin(time * 1.5) * 8;
     for (let row = 0; row < 3; row += 1) {
       for (let column = 0; column < 6; column += 1) {
-        drawAlien(context, width * 0.2 + column * width * 0.12 + offset, 100 + row * 58, 0.85, row === 1 ? '#f1f0e8' : accent);
+        drawAlien(context, width * 0.2 + column * width * 0.12 + offset, 100 + row * 58, 0.85, row === 1 ? '#efe6d5' : accent);
       }
     }
     const playerX = width * (0.5 + Math.sin(time * 0.9) * 0.3);
-    roundedRect(context, playerX - 15, height - 70, 30, 12, 5, '#f1f0e8');
-    strokeLine(context, playerX, height - 70, playerX, height - 91, '#f1f0e8', 2);
+    roundedRect(context, playerX - 15, height - 70, 30, 12, 5, '#efe6d5');
+    strokeLine(context, playerX, height - 70, playerX, height - 91, '#efe6d5', 2);
     const shotY = height - 95 - ((time * 130) % (height * 0.55));
     strokeLine(context, playerX, shotY, playerX, shotY - 18, accent, 3);
-    canvasLabel(context, 'CLEAR THE WAVE', width / 2, height - 20, '#8b978d', 'center');
+    canvasLabel(context, 'CLEAR THE WAVE', width / 2, height - 20, '#a89c86', 'center');
   }
 
 
@@ -470,16 +470,16 @@
     const right = width * 0.87;
     const top = 65;
     const bottom = height - 55;
-    context.strokeStyle = '#8cc8ff';
+    context.strokeStyle = '#7fc4c0';
     context.lineWidth = 3;
     context.strokeRect(left, top, right - left, bottom - top);
-    strokeLine(context, left + 70, top, left + 70, height * 0.46, '#8cc8ff', 3);
-    strokeLine(context, right - 70, height * 0.54, right - 70, bottom, '#8cc8ff', 3);
-    strokeLine(context, left, height * 0.55, width * 0.43, height * 0.55, '#8cc8ff', 3);
-    strokeLine(context, width * 0.57, height * 0.36, right, height * 0.36, '#8cc8ff', 3);
+    strokeLine(context, left + 70, top, left + 70, height * 0.46, '#7fc4c0', 3);
+    strokeLine(context, right - 70, height * 0.54, right - 70, bottom, '#7fc4c0', 3);
+    strokeLine(context, left, height * 0.55, width * 0.43, height * 0.55, '#7fc4c0', 3);
+    strokeLine(context, width * 0.57, height * 0.36, right, height * 0.36, '#7fc4c0', 3);
     for (let x = left + 22; x < right - 10; x += 30) {
-      circle(context, x, top + 20, 2.5, '#f1f0e8');
-      circle(context, x, bottom - 20, 2.5, '#f1f0e8');
+      circle(context, x, top + 20, 2.5, '#efe6d5');
+      circle(context, x, bottom - 20, 2.5, '#efe6d5');
     }
     const pacX = width * (0.35 + Math.sin(time * 0.8) * 0.16);
     const pacY = height * 0.55;
@@ -492,10 +492,10 @@
     context.fill();
     const ghostX = width * (0.72 + Math.cos(time * 0.7) * 0.08);
     const ghostY = height * 0.36 + Math.sin(time * 2) * 8;
-    roundedRect(context, ghostX - 18, ghostY - 18, 36, 38, 14, '#ff7b6b');
-    circle(context, ghostX - 7, ghostY - 3, 4, '#f1f0e8');
-    circle(context, ghostX + 7, ghostY - 3, 4, '#f1f0e8');
-    canvasLabel(context, 'LEARN THE PATTERN', width / 2, height - 20, '#8b978d', 'center');
+    roundedRect(context, ghostX - 18, ghostY - 18, 36, 38, 14, '#e86a4e');
+    circle(context, ghostX - 7, ghostY - 3, 4, '#efe6d5');
+    circle(context, ghostX + 7, ghostY - 3, 4, '#efe6d5');
+    canvasLabel(context, 'LEARN THE PATTERN', width / 2, height - 20, '#a89c86', 'center');
   }
 
 
@@ -512,7 +512,7 @@
     const size = boardWidth / 6;
     context.strokeStyle = 'rgba(241,240,232,0.25)';
     context.strokeRect(boardX, boardY, boardWidth, boardHeight);
-    const colors = ['#ff9b6a', '#8cc8ff', '#d8fa72', '#c39bff'];
+    const colors = ['#ff8a3d', '#7fc4c0', '#ffb648', '#d98cb3'];
     for (let row = 0; row < 8; row += 1) {
       for (let column = 0; column < 6; column += 1) {
         if ((row === 7 && column < 4) || (row === 6 && column === 1) || (row === 5 && column === 4)) {
@@ -522,44 +522,44 @@
     }
     const fallY = boardY + 12 + ((time * 65) % (boardHeight * 0.48));
     const pieceX = boardX + size * 2;
-    [[0, 0], [1, 0], [2, 0], [1, 1]].forEach(([x, y]) => block(context, pieceX + x * size + 2, fallY + y * size + 2, size - 4, '#d8fa72'));
-    canvasLabel(context, 'NEXT', width * 0.79, 85, '#8b978d');
-    [[0, 0], [1, 0], [2, 0], [2, 1]].forEach(([x, y]) => block(context, width * 0.79 + x * 22, 105 + y * 22, 18, '#8cc8ff'));
-    canvasLabel(context, 'MAKE THE SPACE FIT', width / 2, height - 20, '#8b978d', 'center');
+    [[0, 0], [1, 0], [2, 0], [1, 1]].forEach(([x, y]) => block(context, pieceX + x * size + 2, fallY + y * size + 2, size - 4, '#ffb648'));
+    canvasLabel(context, 'NEXT', width * 0.79, 85, '#a89c86');
+    [[0, 0], [1, 0], [2, 0], [2, 1]].forEach(([x, y]) => block(context, width * 0.79 + x * 22, 105 + y * 22, 18, '#7fc4c0'));
+    canvasLabel(context, 'MAKE THE SPACE FIT', width / 2, height - 20, '#a89c86', 'center');
   }
 
   function drawMario(context, width, height, time, mechanic) {
     const accent = mechanic.color;
     const ground = height - 62;
-    strokeLine(context, 0, ground, width, ground, '#f1f0e8', 3);
-    for (let x = 0; x < width; x += 34) strokeLine(context, x, ground, x + 17, ground + 18, '#59665c');
-    roundedRect(context, width * 0.1, ground - 75, width * 0.22, 16, 2, '#8cc8ff');
-    roundedRect(context, width * 0.63, ground - 115, width * 0.2, 16, 2, '#8cc8ff');
-    roundedRect(context, width * 0.79, ground - 65, 45, 65, 3, '#59a96c');
+    strokeLine(context, 0, ground, width, ground, '#efe6d5', 3);
+    for (let x = 0; x < width; x += 34) strokeLine(context, x, ground, x + 17, ground + 18, '#6f6455');
+    roundedRect(context, width * 0.1, ground - 75, width * 0.22, 16, 2, '#7fc4c0');
+    roundedRect(context, width * 0.63, ground - 115, width * 0.2, 16, 2, '#7fc4c0');
+    roundedRect(context, width * 0.79, ground - 65, 45, 65, 3, '#6fae7a');
     const playerX = width * (0.22 + Math.sin(time * 0.75) * 0.1);
     const playerY = ground - 38 - Math.abs(Math.sin(time * 3)) * 14;
-    roundedRect(context, playerX - 10, playerY - 13, 20, 26, 3, '#ff9b6a');
-    roundedRect(context, playerX - 12, playerY - 18, 24, 7, 2, '#f1f0e8');
-    circle(context, playerX + 5, playerY - 6, 2, '#151c17');
-    for (let i = 0; i < 3; i += 1) circle(context, width * 0.52 + i * 28, ground - 105 - Math.sin(time * 2 + i) * 5, 7, '#ffe66d', false);
-    canvasLabel(context, 'THE NEXT SCREEN IS A QUESTION', width / 2, height - 20, '#8b978d', 'center');
+    roundedRect(context, playerX - 10, playerY - 13, 20, 26, 3, '#ff8a3d');
+    roundedRect(context, playerX - 12, playerY - 18, 24, 7, 2, '#efe6d5');
+    circle(context, playerX + 5, playerY - 6, 2, '#191410');
+    for (let i = 0; i < 3; i += 1) circle(context, width * 0.52 + i * 28, ground - 105 - Math.sin(time * 2 + i) * 5, 7, '#f4d35e', false);
+    canvasLabel(context, 'THE NEXT SCREEN IS A QUESTION', width / 2, height - 20, '#a89c86', 'center');
   }
 
   function drawDoom(context, width, height, time, mechanic) {
     const accent = mechanic.color;
     const vanishX = width * 0.5;
     const vanishY = height * 0.46;
-    context.fillStyle = '#1d1918';
+    context.fillStyle = '#241c15';
     context.fillRect(0, 0, width, height);
-    [[0, 0], [width, 0], [0, height], [width, height]].forEach(([x, y]) => strokeLine(context, x, y, vanishX, vanishY, '#714b42', 2));
+    [[0, 0], [width, 0], [0, height], [width, height]].forEach(([x, y]) => strokeLine(context, x, y, vanishX, vanishY, '#5c3a2c', 2));
     const doorWidth = 70 + Math.sin(time * 1.2) * 8;
     const doorHeight = 110;
-    roundedRect(context, vanishX - doorWidth / 2, vanishY - doorHeight / 2, doorWidth, doorHeight, 2, '#0e120f', false);
+    roundedRect(context, vanishX - doorWidth / 2, vanishY - doorHeight / 2, doorWidth, doorHeight, 2, '#14100b', false);
     strokeLine(context, vanishX, vanishY - doorHeight / 2, vanishX, vanishY + doorHeight / 2, accent, 2);
     circle(context, vanishX, vanishY, 16, accent, false);
     strokeLine(context, vanishX - 25, vanishY, vanishX + 25, vanishY, accent);
     strokeLine(context, vanishX, vanishY - 25, vanishX, vanishY + 25, accent);
-    context.fillStyle = '#3b2925';
+    context.fillStyle = '#2e211a';
     context.beginPath();
     context.moveTo(width * 0.25, height);
     context.lineTo(width * 0.39, height * 0.7);
@@ -567,7 +567,7 @@
     context.lineTo(width * 0.4, height);
     context.closePath();
     context.fill();
-    canvasLabel(context, 'THE VIEW BECOMES THE PLAYER', width / 2, height - 20, '#a08278', 'center');
+    canvasLabel(context, 'THE VIEW BECOMES THE PLAYER', width / 2, height - 20, '#8a7364', 'center');
   }
 
   function drawSims(context, width, height, time, mechanic) {
@@ -576,24 +576,24 @@
     const houseY = 75;
     const houseW = width * 0.6;
     const houseH = height * 0.62;
-    context.strokeStyle = '#8cc8ff';
+    context.strokeStyle = '#7fc4c0';
     context.lineWidth = 2;
     context.strokeRect(houseX, houseY, houseW, houseH);
-    strokeLine(context, houseX + houseW * 0.52, houseY, houseX + houseW * 0.52, houseY + houseH, '#8cc8ff');
-    strokeLine(context, houseX, houseY + houseH * 0.52, houseX + houseW, houseY + houseH * 0.52, '#8cc8ff');
-    roundedRect(context, houseX + 20, houseY + 20, houseW * 0.35, houseH * 0.25, 3, '#2b382e');
-    roundedRect(context, houseX + houseW * 0.62, houseY + houseH * 0.62, houseW * 0.25, houseH * 0.2, 3, '#2b382e');
+    strokeLine(context, houseX + houseW * 0.52, houseY, houseX + houseW * 0.52, houseY + houseH, '#7fc4c0');
+    strokeLine(context, houseX, houseY + houseH * 0.52, houseX + houseW, houseY + houseH * 0.52, '#7fc4c0');
+    roundedRect(context, houseX + 20, houseY + 20, houseW * 0.35, houseH * 0.25, 3, '#2a211a');
+    roundedRect(context, houseX + houseW * 0.62, houseY + houseH * 0.62, houseW * 0.25, houseH * 0.2, 3, '#2a211a');
     const person = (x, y, color) => {
       circle(context, x, y - 8, 5, color);
       roundedRect(context, x - 5, y - 2, 10, 17, 4, color);
     };
     person(houseX + houseW * (0.25 + Math.sin(time) * 0.08), houseY + houseH * 0.3, accent);
-    person(houseX + houseW * (0.72 + Math.cos(time * 0.8) * 0.08), houseY + houseH * 0.75, '#ff9b6a');
+    person(houseX + houseW * (0.72 + Math.cos(time * 0.8) * 0.08), houseY + houseH * 0.75, '#ff8a3d');
     const heartY = houseY - 18 + Math.sin(time * 2) * 5;
-    context.fillStyle = '#ff7b6b';
+    context.fillStyle = '#e86a4e';
     context.font = '20px sans-serif';
     context.fillText('♥', houseX + houseW * 0.48, heartY);
-    canvasLabel(context, 'SMALL NEEDS. BIG STORIES.', width / 2, height - 20, '#8b978d', 'center');
+    canvasLabel(context, 'SMALL NEEDS. BIG STORIES.', width / 2, height - 20, '#a89c86', 'center');
   }
 
   function isoBlock(context, x, y, size, top, left, right) {
@@ -627,14 +627,14 @@
     const size = Math.min(48, width * 0.065);
     const centerX = width * 0.5;
     const centerY = height * 0.57;
-    isoBlock(context, centerX - size * 1.2, centerY + size * 0.5, size, '#8fc76c', '#4f7545', '#365c3b');
-    isoBlock(context, centerX + size * 0.8, centerY + size * 0.5, size, '#8fc76c', '#4f7545', '#365c3b');
-    isoBlock(context, centerX - size * 0.2, centerY - size * 0.5, size, '#a8d96c', '#5b814c', '#3f653e');
+    isoBlock(context, centerX - size * 1.2, centerY + size * 0.5, size, '#8fc96f', '#4c7a49', '#3f6b43');
+    isoBlock(context, centerX + size * 0.8, centerY + size * 0.5, size, '#8fc96f', '#4c7a49', '#3f6b43');
+    isoBlock(context, centerX - size * 0.2, centerY - size * 0.5, size, '#8fc96f', '#4c7a49', '#3f6b43');
     const floatY = centerY - size * 1.8 - Math.sin(time * 2) * 8;
-    isoBlock(context, centerX + size * 1.3, floatY, size * 0.65, '#d8fa72', '#729b4c', '#4e713d');
-    roundedRect(context, centerX - 8, centerY - size * 1.4, 16, 28, 2, '#ff9b6a');
-    circle(context, centerX, centerY - size * 1.4 - 8, 8, '#f1f0e8');
-    canvasLabel(context, 'YOUR WORLD. YOUR RULES.', width / 2, height - 20, '#8b978d', 'center');
+    isoBlock(context, centerX + size * 1.3, floatY, size * 0.65, '#ffb648', '#6fae7a', '#4c7a49');
+    roundedRect(context, centerX - 8, centerY - size * 1.4, 16, 28, 2, '#ff8a3d');
+    circle(context, centerX, centerY - size * 1.4 - 8, 8, '#efe6d5');
+    canvasLabel(context, 'YOUR WORLD. YOUR RULES.', width / 2, height - 20, '#a89c86', 'center');
   }
 
   function drawFortnite(context, width, height, time, mechanic) {
@@ -645,21 +645,21 @@
     const radius = maxRadius * (0.76 + Math.sin(time * 0.8) * 0.12);
     circle(context, centerX, centerY, maxRadius, 'rgba(140,200,255,0.18)', false);
     circle(context, centerX, centerY, radius, accent, false);
-    circle(context, centerX, centerY, radius + 7, 'rgba(216,250,114,0.16)', false);
-    const players = [[-0.45, -0.2, '#ff9b6a'], [0.28, -0.35, '#d8fa72'], [0.42, 0.25, '#f1f0e8'], [-0.25, 0.38, '#8cc8ff']];
+    circle(context, centerX, centerY, radius + 7, 'rgba(255,182,72,0.16)', false);
+    const players = [[-0.45, -0.2, '#ff8a3d'], [0.28, -0.35, '#ffb648'], [0.42, 0.25, '#efe6d5'], [-0.25, 0.38, '#7fc4c0']];
     players.forEach(([x, y, color], index) => {
       const px = centerX + x * maxRadius + Math.sin(time + index) * 5;
       const py = centerY + y * maxRadius + Math.cos(time + index) * 5;
       circle(context, px, py, 6, color);
       strokeLine(context, px, py + 6, px, py + 16, color, 3);
     });
-    canvasLabel(context, 'THE ARENA IS SHRINKING', width / 2, height - 20, '#8b978d', 'center');
+    canvasLabel(context, 'THE ARENA IS SHRINKING', width / 2, height - 20, '#a89c86', 'center');
   }
 
   function drawCrew(context, x, y, scale, color, facing = 1) {
     roundedRect(context, x - 13 * scale, y - 25 * scale, 26 * scale, 38 * scale, 12 * scale, color);
-    roundedRect(context, x - 9 * scale, y - 21 * scale, 18 * scale, 10 * scale, 4 * scale, '#b9e5ef');
-    circle(context, x + facing * 5 * scale, y - 17 * scale, 2 * scale, '#151c17');
+    roundedRect(context, x - 9 * scale, y - 21 * scale, 18 * scale, 10 * scale, 4 * scale, '#cfe6e2');
+    circle(context, x + facing * 5 * scale, y - 17 * scale, 2 * scale, '#191410');
     strokeLine(context, x - 7 * scale, y + 12 * scale, x - 9 * scale, y + 25 * scale, color, 5 * scale);
     strokeLine(context, x + 7 * scale, y + 12 * scale, x + 9 * scale, y + 25 * scale, color, 5 * scale);
     strokeLine(context, x + facing * 12 * scale, y - 4 * scale, x + facing * 23 * scale, y - 4 * scale, color, 5 * scale);
@@ -668,19 +668,19 @@
   function drawAmongUs(context, width, height, time, mechanic) {
     const centerX = width * 0.5;
     const centerY = height * 0.53;
-    context.fillStyle = 'rgba(255,155,106,0.08)';
+    context.fillStyle = 'rgba(255,138,61,0.08)';
     context.beginPath();
     context.moveTo(width * 0.25, height * 0.35);
     context.lineTo(width * 0.62, height * 0.15);
     context.lineTo(width * 0.62, height * 0.65);
     context.closePath();
     context.fill();
-    drawCrew(context, width * 0.25, centerY, 1.25, '#8cc8ff', 1);
-    drawCrew(context, width * 0.48, centerY + 20, 1.25, '#d8fa72', -1);
-    drawCrew(context, width * 0.73, centerY - 10, 1.25, '#ff7b6b', -1);
-    roundedRect(context, centerX - 28, height - 75, 56, 25, 4, '#59665c', false);
-    for (let x = centerX - 18; x <= centerX + 18; x += 12) strokeLine(context, x, height - 69, x, height - 56, '#59665c', 2);
-    canvasLabel(context, 'WHO CAN YOU TRUST?', width / 2, height - 20, '#8b978d', 'center');
+    drawCrew(context, width * 0.25, centerY, 1.25, '#7fc4c0', 1);
+    drawCrew(context, width * 0.48, centerY + 20, 1.25, '#ffb648', -1);
+    drawCrew(context, width * 0.73, centerY - 10, 1.25, '#e86a4e', -1);
+    roundedRect(context, centerX - 28, height - 75, 56, 25, 4, '#6f6455', false);
+    for (let x = centerX - 18; x <= centerX + 18; x += 12) strokeLine(context, x, height - 69, x, height - 56, '#6f6455', 2);
+    canvasLabel(context, 'WHO CAN YOU TRUST?', width / 2, height - 20, '#a89c86', 'center');
   }
 
   const scenes = {
