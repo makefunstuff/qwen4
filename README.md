@@ -31,3 +31,7 @@ Live at **https://makefunstuff.github.io/qwen4/**
 - **[The Pass — food-critics portal](./thepass/)** — a journal for people who eat restaurant food
   for a living: lead review with drop cap and rubric, filterable review index, article swap,
   house rules, and the critics' beats.
+- **[DRIFT — generative ambient music box](./ambient/)** — four weathers of sound and light
+  (rain on a tin roof, a harbour at dusk, a frozen forest, a city at 4 a.m.) that never repeat:
+  layered Web Audio voices and a canvas that reacts to what is actually playing, with a
+  shareable seed. See [`ambient/README.md`](./ambient/README.md) for the architecture notes.

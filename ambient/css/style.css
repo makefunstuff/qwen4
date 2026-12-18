@@ -1,0 +1,280 @@
+/* DRIFT — a generative ambient music box.
+   Calm dark glass over a full-bleed reactive canvas. */
+
+:root {
+  --bg: #0c1016;
+  --glass: rgba(16, 22, 30, 0.62);
+  --glass-edge: rgba(140, 170, 200, 0.14);
+  --text: #d7e0ea;
+  --dim: #7c8a99;
+  --faint: #4a5663;
+  --accent: #7fb8d4;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* the reactive scene sits behind everything */
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+}
+
+/* ---- start gate ---- */
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(10, 14, 20, 0.35), rgba(8, 11, 16, 0.82));
+  backdrop-filter: blur(3px);
+  transition: opacity 0.8s ease;
+}
+#overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.gate {
+  text-align: center;
+  padding: 40px;
+  max-width: 560px;
+}
+.gate h1 {
+  font-size: 64px;
+  font-weight: 200;
+  letter-spacing: 18px;
+  text-indent: 18px; /* balance the letter-spacing */
+  background: linear-gradient(120deg, #9fc9de, #e8c9a0 60%, #b39ddb);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 18px;
+  animation: breathe 7s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+.gate .tag {
+  font-size: 15px;
+  color: var(--text);
+  letter-spacing: 0.4px;
+  margin-bottom: 12px;
+}
+.gate .how {
+  font-size: 12.5px;
+  color: var(--dim);
+  line-height: 1.7;
+  margin-bottom: 30px;
+}
+#startbtn {
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: 4px;
+  text-indent: 4px;
+  text-transform: uppercase;
+  color: var(--text);
+  background: rgba(127, 184, 212, 0.08);
+  border: 1px solid rgba(127, 184, 212, 0.4);
+  border-radius: 999px;
+  padding: 14px 44px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+#startbtn:hover {
+  background: rgba(127, 184, 212, 0.18);
+  box-shadow: 0 0 30px rgba(127, 184, 212, 0.25);
+  transform: translateY(-1px);
+}
+.gatehint {
+  margin-top: 26px;
+  font-size: 11.5px;
+  color: var(--faint);
+  letter-spacing: 0.5px;
+}
+.gatehint b { color: var(--dim); font-weight: 600; }
+
+/* ---- control surface ---- */
+#ui {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(8, 11, 16, 0.72), rgba(8, 11, 16, 0));
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.9s ease 0.3s, transform 0.9s ease 0.3s;
+  pointer-events: none;
+}
+body.started #ui {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.weathers { justify-content: center; }
+
+/* weather buttons */
+.weather {
+  --accent: #7fb8d4;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  padding: 10px 16px;
+  cursor: pointer;
+  min-width: 150px;
+  backdrop-filter: blur(8px);
+  transition: all 0.35s ease;
+  position: relative;
+  overflow: hidden;
+}
+.weather .wname {
+  display: block;
+  font-size: 13.5px;
+  letter-spacing: 0.3px;
+  margin-bottom: 3px;
+}
+.weather .wmood {
+  display: block;
+  font-size: 10.5px;
+  color: var(--dim);
+  letter-spacing: 0.4px;
+}
+.weather::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0.35;
+  transition: opacity 0.35s ease;
+}
+.weather:hover {
+  border-color: rgba(160, 190, 220, 0.3);
+  transform: translateY(-2px);
+}
+.weather.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 24px -6px var(--accent);
+  background: rgba(20, 28, 38, 0.8);
+}
+.weather.active::before { opacity: 1; }
+.weather.active .wname { color: var(--accent); }
+
+/* bottom controls row */
+.controls {
+  justify-content: center;
+  gap: 18px;
+}
+.vol, .seedbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  padding: 7px 14px;
+  backdrop-filter: blur(8px);
+}
+.vol label, .seedbox label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--dim);
+}
+
+/* volume slider */
+#volume {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 130px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(140, 170, 200, 0.25);
+  outline: none;
+  cursor: pointer;
+}
+#volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  box-shadow: 0 0 10px rgba(127, 184, 212, 0.6);
+}
+#volume::-moz-range-thumb {
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+}
+
+/* seed */
+#seedinput {
+  font-family: "SF Mono", "Cascadia Code", "Courier New", monospace;
+  font-size: 12px;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 110px;
+  letter-spacing: 0.5px;
+}
+.seedbox button {
+  font: inherit;
+  font-size: 13px;
+  color: var(--dim);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: all 0.25s ease;
+}
+.seedbox button:hover { color: var(--text); background: rgba(140, 170, 200, 0.12); }
+#sharebtn .sharelabel { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1.5px; }
+
+.nowplaying {
+  font-size: 12px;
+  color: var(--dim);
+  letter-spacing: 0.6px;
+  min-width: 180px;
+  text-align: center;
+  font-style: italic;
+}
+
+/* small screens */
+@media (max-width: 720px) {
+  .gate h1 { font-size: 44px; letter-spacing: 12px; text-indent: 12px; }
+  .weather { min-width: 130px; flex: 1 1 40%; }
+  .controls { gap: 10px; }
+  .nowplaying { width: 100%; order: 3; }
+  #volume { width: 90px; }
+}
