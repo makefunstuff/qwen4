@@ -228,6 +228,9 @@
     $('#hud-level').textContent = `${pad(state.selected + 1)}/10`;
     $('#hud-game').textContent = mechanic.game;
     $('#hud-year').textContent = mechanic.year;
+    document.documentElement.style.setProperty('--accent', mechanic.color);
+    const ghost = document.getElementById('ghost-word');
+    if (ghost) ghost.textContent = mechanic.game.toUpperCase();
     $('#visual-caption').textContent = mechanic.caption;
     $('#visual-count').textContent = `${pad(state.selected + 1)} — 10`;
     $('#detail-year').textContent = mechanic.year;
@@ -310,6 +313,11 @@
 
   if (window.location.search.includes('no-start')) startOverlay.classList.add('hidden');
   if (window.location.search.includes('levels')) openLevelSelect();
+  const deepLinkLevel = new URLSearchParams(window.location.search).get('level');
+  if (deepLinkLevel) {
+    const target = mechanics.findIndex((_, index) => index === Number(deepLinkLevel) - 1);
+    if (target !== -1) selectMechanic(target);
+  }
 
   document.querySelectorAll('.decade-button').forEach((button) => {
       button.classList.toggle('active', button.dataset.decade === decade);
@@ -409,6 +417,11 @@
 
   if (window.location.search.includes('no-start')) startOverlay.classList.add('hidden');
   if (window.location.search.includes('levels')) openLevelSelect();
+  const deepLinkLevel = new URLSearchParams(window.location.search).get('level');
+  if (deepLinkLevel) {
+    const target = mechanics.findIndex((_, index) => index === Number(deepLinkLevel) - 1);
+    if (target !== -1) selectMechanic(target);
+  }
 
   document.querySelectorAll('.decade-button').forEach((button) => {
     button.addEventListener('click', () => setDecade(button.dataset.decade));
