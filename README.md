@@ -16,6 +16,11 @@ Live at **https://makefunstuff.github.io/qwen4/**
   molecules in three.js: eight virus particles and five molecules, every one built procedurally
   from geometry (no downloads, no photographs), set in an old plate-book style. See
   [`molecules/README.md`](./molecules/README.md) for the construction notes.
+- **[Fever Diary](./fever/)** — a three.js explainer of how a body fights a virus, day by day:
+  fourteen days of a SARS-CoV-2 infection over a stylised airway epithelium — infected cells,
+  macrophages, T cells, antibodies and the cytokine alarm — with a symptom-by-symptom account of
+  what each feeling means, a recover-or-worsen ending, a cytokine-storm branch, and an immune
+  memory replay. See [`fever/README.md`](./fever/README.md).
 - **[Peckish — fast-food landing](./fastfood/)** — editorial counter-card design for a fried-chicken
   chain: paper-and-ink layout, menu board with a clickable tray slip, counter hours, and a
   "first hundred" promo. Single-file CSS/JS, no dependencies.
