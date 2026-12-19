@@ -12,9 +12,9 @@
       description: 'Two paddles, one ball, and a duel that turned a simple bounce into a shared language of play.',
       shift: 'Arcade cabinets made skill visible to anyone watching.',
       tags: ['One-on-one', 'Real-time', 'Arcade'],
-      color: '#d8fa72',
+      color: '#ffb020',
       scene: 'pong',
-      caption: 'REFLEX / RALLY',
+      play: 'PLAYABLE — MOUSE OR ↑↓ · SPACE/CLICK SERVES',
     },
     {
       year: 1978,
@@ -28,7 +28,7 @@
       tags: ['Wave-based', 'Score chase', 'Arcade'],
       color: '#8cc8ff',
       scene: 'invaders',
-      caption: 'WAVE / SCORE',
+      play: 'PLAYABLE — ←→ MOVE · SPACE/CLICK FIRES',
     },
     {
       year: 1980,
@@ -42,7 +42,7 @@
       tags: ['Navigation', 'Characters', 'Arcade'],
       color: '#ffe66d',
       scene: 'pacman',
-      caption: 'MAZE / PURSUIT',
+      play: 'PLAYABLE — ARROWS OR CLICK-STEER · EAT EVERY DOT',
     },
     {
       year: 1984,
@@ -56,7 +56,6 @@
       tags: ['Spatial puzzle', 'Endless', 'Portable'],
       color: '#ff9b6a',
       scene: 'tetris',
-      caption: 'FIT / FALL / CLEAR',
     },
     {
       year: 1985,
@@ -70,7 +69,6 @@
       tags: ['Exploration', 'Level design', 'Console'],
       color: '#8cc8ff',
       scene: 'mario',
-      caption: 'RUN / JUMP / EXPLORE',
     },
     {
       year: 1993,
@@ -84,7 +82,6 @@
       tags: ['3D world', 'Perspective', 'Shooter'],
       color: '#ff7b6b',
       scene: 'doom',
-      caption: 'ENTER / LOOK / ACT',
     },
     {
       year: 2000,
@@ -96,9 +93,8 @@
       description: 'Build a home, shape a routine, and let tiny needs and relationships emerge from a larger system.',
       shift: 'Games became places to tell stories through systems, not scripts.',
       tags: ['Simulation', 'Emergent story', 'PC'],
-      color: '#d8fa72',
+      color: '#4ade80',
       scene: 'sims',
-      caption: 'BUILD / OBSERVE / EMERGE',
     },
     {
       year: 2011,
@@ -112,7 +108,6 @@
       tags: ['Creation', 'Open world', 'Community'],
       color: '#a8d96c',
       scene: 'minecraft',
-      caption: 'BUILD / BREAK / CREATE',
     },
     {
       year: 2017,
@@ -126,7 +121,6 @@
       tags: ['Competitive', 'Shrinking arena', 'Multiplayer'],
       color: '#8cc8ff',
       scene: 'fortnite',
-      caption: 'DROP / ADAPT / SURVIVE',
     },
     {
       year: 2018,
@@ -140,222 +134,301 @@
       tags: ['Social', 'Deduction', 'Multiplayer'],
       color: '#ff9b6a',
       scene: 'amongus',
-      caption: 'TASK / WATCH / ACCUSE',
     },
   ];
 
-  const state = {
-    selected: 0,
-    decade: 'all',
-    query: '',
-    playing: false,
-    playbackStartedAt: 0,
-    progressFrame: null,
-  };
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const $ = (selector) => document.querySelector(selector);
-  const elements = {
-    timelineTrack: $('#timeline-track'),
-    grid: $('#mechanic-grid'),
-    archiveCount: $('#archive-count'),
-    emptyState: $('#empty-state'),
-    search: $('#mechanic-search'),
-    playButton: $('#play-timeline'),
-    playIcon: $('#play-icon'),
-    playLabel: $('#play-label'),
-    progressBar: $('#timeline-progress-bar'),
-    canvas: $('#mechanic-canvas'),
+  const ERAS = {
+    '1970s': '#ffb020',
+    '1980s': '#22d3ee',
+    '1990s': '#ff5d5d',
+    '2000s': '#4ade80',
+    '2010s': '#fb923c',
   };
 
   const pad = (number) => String(number).padStart(2, '0');
-  const currentMechanic = () => mechanics[state.selected];
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const hexToRgb = (hex) => [
+    parseInt(hex.slice(1, 3), 16),
+    parseInt(hex.slice(3, 5), 16),
+    parseInt(hex.slice(5, 7), 16),
+  ];
+  const ERA_RGB = {};
+  Object.keys(ERAS).forEach((era) => { ERA_RGB[era] = hexToRgb(ERAS[era]); });
 
-  function renderTimeline() {
-    elements.timelineTrack.querySelectorAll('.timeline-stop').forEach((stop) => stop.remove());
-    mechanics.forEach((mechanic, index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'timeline-stop';
-      button.dataset.index = String(index);
-      button.setAttribute('aria-label', `Show ${mechanic.title}, ${mechanic.game}, ${mechanic.year}`);
-      button.innerHTML = `
-        <span class="stop-dot" aria-hidden="true"></span>
-        <span class="stop-year">${mechanic.year}</span>
-        <span class="stop-name">${mechanic.game}</span>
-      `;
-      button.addEventListener('click', () => selectMechanic(index));
-      elements.timelineTrack.appendChild(button);
+  const GAMES = window.PlayArchiveGames || {};
+  const toyHint = (mechanic) => mechanic.play || (GAMES[mechanic.scene] && GAMES[mechanic.scene].hint) || 'REACTS TO YOUR CURSOR';
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  const $ = (selector) => document.querySelector(selector);
+
+  const exhibit = $('#exhibit');
+  const track = $('#track');
+  const yearWall = document.querySelector('.year-wall');
+  const yearBig = $('#year-big');
+  const railTicks = $('#rail-ticks');
+  const railMarker = $('#rail-marker');
+  const railYear = $('#rail-year');
+  const railGame = $('#rail-game');
+
+  const state = {
+    pos: 0,
+    target: 0,
+    vel: 0,
+    dragging: false,
+    dragStartX: 0,
+    dragStartTarget: 0,
+    lastDragX: 0,
+    lastDragTime: 0,
+  };
+  let lastInput = 0;
+  let frameDt = 1 / 60;
+
+  const pointer = { x: -1, y: -1, down: false, inside: false };
+
+  const LAST = mechanics.length - 1;
+
+  // ---------- build rooms ----------
+
+  const rooms = [];
+  mechanics.forEach((mechanic, index) => {
+    const section = document.createElement('section');
+    section.className = 'room';
+    section.dataset.index = String(index);
+    section.setAttribute('aria-label', `${mechanic.year} — ${mechanic.title}, ${mechanic.game}`);
+    section.innerHTML = `
+      <div class="room-toy">
+        <div class="toy-frame">
+          <canvas class="toy-canvas" width="900" height="560" aria-label="Animated diagram of ${mechanic.title} from ${mechanic.game}"></canvas>
+          <span class="toy-tag">${toyHint(mechanic)}</span>
+        </div>
+      </div>
+      <div class="room-copy">
+        <p class="room-kicker"><span class="room-index">${pad(index + 1)}</span><span class="room-era">${mechanic.era}</span></p>
+        <h2 class="room-title">${mechanic.title}</h2>
+        <p class="room-game">${mechanic.game} · ${mechanic.studio}, ${mechanic.year}</p>
+        <p class="room-desc">${mechanic.description}</p>
+        <div class="room-shift"><span>THE SHIFT</span><p>${mechanic.shift}</p></div>
+        <p class="room-tags">${mechanic.tags.map((tag) => `<span>${tag}</span>`).join('')}</p>
+      </div>
+    `;
+    track.appendChild(section);
+    const canvas = section.querySelector('canvas');
+    rooms.push({
+      el: section,
+      canvas,
+      ctx: canvas.getContext('2d'),
+      mech: mechanic,
+      w: 900,
+      h: 560,
+      sized: false,
     });
-  }
+  });
 
-  function filteredMechanics() {
-    return mechanics
-      .map((mechanic, index) => ({ mechanic, index }))
-      .filter(({ mechanic }) => state.decade === 'all' || mechanic.era === state.decade)
-      .filter(({ mechanic }) => {
-        if (!state.query) return true;
-        return [mechanic.title, mechanic.game, mechanic.studio, mechanic.category, ...mechanic.tags]
-          .join(' ')
-          .toLowerCase()
-          .includes(state.query);
-      });
-  }
+  // ---------- rail ticks ----------
 
-  function renderGrid() {
-    const filtered = filteredMechanics();
-    elements.grid.innerHTML = filtered.map(({ mechanic, index }) => `
-      <button class="mechanic-card${index === state.selected ? ' active' : ''}" type="button" data-index="${index}" aria-label="Focus ${mechanic.title} from ${mechanic.game}">
-        <span class="card-topline"><span class="card-number">${pad(index + 1)}</span><span class="card-year">${mechanic.year}</span></span>
-        <h3>${mechanic.title}</h3>
-        <span class="card-game">${mechanic.game}</span>
-        <span class="card-category">${mechanic.category}</span>
-      </button>
-    `).join('');
-    elements.archiveCount.textContent = `${filtered.length} mechanic${filtered.length === 1 ? '' : 's'}`;
-    elements.emptyState.hidden = filtered.length !== 0;
-    elements.grid.querySelectorAll('.mechanic-card').forEach((card) => {
-      card.addEventListener('click', () => selectMechanic(Number(card.dataset.index), { scroll: true }));
+  mechanics.forEach((mechanic, index) => {
+    const tick = document.createElement('button');
+    tick.type = 'button';
+    tick.className = 'tick';
+    tick.style.left = `${(index / LAST) * 100}%`;
+    tick.setAttribute('aria-label', `Travel to ${mechanic.year}, ${mechanic.game}`);
+    tick.innerHTML = `<span class="tick-dot" aria-hidden="true"></span><span class="tick-year">${mechanic.year}</span>`;
+    tick.addEventListener('click', () => {
+      state.target = index;
+      state.vel = 0;
+      lastInput = performance.now();
     });
+    railTicks.appendChild(tick);
+  });
+  const ticks = Array.from(railTicks.querySelectorAll('.tick'));
+
+  // ---------- travel engine ----------
+
+  let roomWidth = 1;
+  let eraKey = '';
+  const heldKeys = new Set();
+
+  function activeRoom() {
+    return rooms[Math.round(clamp(state.pos, 0, LAST))];
   }
 
-  function updateDetail() {
-    const mechanic = currentMechanic();
-    $('#visual-label').textContent = `MECHANIC ${pad(state.selected + 1)}`;
-    $('#visual-caption').textContent = mechanic.caption;
-    $('#visual-count').textContent = `${pad(state.selected + 1)} — 10`;
-    $('#detail-year').textContent = mechanic.year;
-    $('#detail-era').textContent = mechanic.era;
-    $('#detail-title').textContent = mechanic.title;
-    $('#detail-game').textContent = `${mechanic.game} · ${mechanic.studio}, ${mechanic.year}`;
-    $('#detail-description').textContent = mechanic.description;
-    $('#detail-shift').textContent = mechanic.shift;
-    $('#detail-tags').innerHTML = mechanic.tags.map((tag) => `<span class="detail-tag">${tag}</span>`).join('');
-    $('#detail-count').textContent = `${pad(state.selected + 1)} / 10`;
-    elements.canvas.setAttribute('aria-label', `Animated diagram of the ${mechanic.title} mechanic from ${mechanic.game}`);
-    updateActiveStates();
-    if (reduceMotion) drawFrame(performance.now());
+  function roomIsEngaged() {
+    const room = activeRoom();
+    if (!room || !pointer.inside) return false;
+    const rect = room.canvas.getBoundingClientRect();
+    return pointer.x >= rect.left && pointer.x <= rect.right &&
+      pointer.y >= rect.top && pointer.y <= rect.bottom;
   }
 
-  function updateActiveStates() {
-    elements.timelineTrack.querySelectorAll('.timeline-stop').forEach((stop) => {
-      const active = Number(stop.dataset.index) === state.selected;
-      stop.classList.toggle('active', active);
-      stop.setAttribute('aria-current', active ? 'true' : 'false');
-    });
-    elements.grid.querySelectorAll('.mechanic-card').forEach((card) => {
-      card.classList.toggle('active', Number(card.dataset.index) === state.selected);
-    });
+  function roomGame(room) {
+    return room ? GAMES[room.mech.scene] || null : null;
   }
 
-  function selectMechanic(index, options = {}) {
-    state.selected = (index + mechanics.length) % mechanics.length;
-    updateDetail();
-    if (state.playing) resetPlaybackClock();
-    if (options.scroll) {
-      $('#spotlight').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  function roomGameState(room) {
+    if (!room.gameState) room.gameState = roomGame(room).play();
+    return room.gameState;
+  }
+
+  function measure() {
+    roomWidth = exhibit.clientWidth || 1;
+  }
+
+  function updateWorld() {
+    const c = clamp(state.pos, 0, LAST);
+    const i = Math.floor(c);
+    const frac = c - i;
+    const next = Math.min(i + 1, LAST);
+
+    track.style.transform = `translate3d(${-state.pos * roomWidth}px, 0, 0)`;
+    yearWall.style.transform = `translate3d(${((0.5 - frac) * 6).toFixed(2)}vw, 0, 0)`;
+
+    yearBig.textContent = String(Math.round(lerp(mechanics[i].year, mechanics[next].year, frac)));
+
+    const a = ERA_RGB[mechanics[i].era];
+    const b = ERA_RGB[mechanics[next].era];
+    const rgb = [
+      Math.round(lerp(a[0], b[0], frac)),
+      Math.round(lerp(a[1], b[1], frac)),
+      Math.round(lerp(a[2], b[2], frac)),
+    ];
+    const key = rgb.join(',');
+    if (key !== eraKey) {
+      eraKey = key;
+      window.__accent = `rgb(${key})`;
+      root.style.setProperty('--era', `rgb(${key})`);
+      root.style.setProperty('--era-soft', `rgba(${key}, 0.32)`);
+      root.style.setProperty('--era-tint', `rgba(${key}, 0.1)`);
     }
+
+    railMarker.style.left = `${(c / LAST) * 100}%`;
+    const active = Math.round(c);
+    ticks.forEach((tick, ti) => tick.classList.toggle('active', ti === active));
+    rooms.forEach((room, ri) => room.el.classList.toggle('active', ri === active));
+    railYear.textContent = String(mechanics[active].year);
+    railGame.textContent = mechanics[active].game.toUpperCase();
   }
 
-  function setDecade(decade) {
-    state.decade = decade;
-    document.querySelectorAll('.decade-button').forEach((button) => {
-      button.classList.toggle('active', button.dataset.decade === decade);
-    });
-    if (decade !== 'all') {
-      const firstMatching = mechanics.findIndex((mechanic) => mechanic.era === decade);
-      if (firstMatching !== -1 && mechanics[state.selected].era !== decade) {
-        selectMechanic(firstMatching);
+  function stepTo(index) {
+    state.target = clamp(index, 0, LAST);
+    state.vel = 0;
+    lastInput = performance.now();
+  }
+
+  // ---------- input: drag, wheel, keys ----------
+
+  exhibit.addEventListener('pointerdown', (event) => {
+    const frame = event.target.closest('.toy-frame');
+    if (frame) {
+      pointer.down = true;
+      const room = rooms.find((entry) => entry.el.contains(frame));
+      const game = roomGame(room);
+      if (game && game.handleClick) {
+        const rect = room.canvas.getBoundingClientRect();
+        const nx = (event.clientX - rect.left) / Math.max(rect.width, 1);
+        const ny = (event.clientY - rect.top) / Math.max(rect.height, 1);
+        game.handleClick(roomGameState(room), nx, ny);
       }
+      return;
     }
-    renderGrid();
-  }
-
-  function resetPlaybackClock() {
-    state.playbackStartedAt = performance.now();
-    elements.progressBar.style.width = '0%';
-  }
-
-  function progressLoop(now) {
-    if (!state.playing) return;
-    const elapsed = now - state.playbackStartedAt;
-    const progress = Math.min(elapsed / 5000, 1);
-    elements.progressBar.style.width = `${progress * 100}%`;
-    if (progress >= 1) {
-      selectMechanic(state.selected + 1);
+    if (event.target.closest('.tick, button, a')) {
+      pointer.down = true;
+      return;
     }
-    if (state.playing) {
-      state.progressFrame = requestAnimationFrame(progressLoop);
-    }
-  }
-
-  function startPlayback() {
-    state.playing = true;
-    elements.playButton.setAttribute('aria-pressed', 'true');
-    elements.playIcon.textContent = 'Ⅱ';
-    elements.playLabel.textContent = 'Pause timeline';
-    resetPlaybackClock();
-    state.progressFrame = requestAnimationFrame(progressLoop);
-  }
-
-  function stopPlayback() {
-    state.playing = false;
-    if (state.progressFrame) cancelAnimationFrame(state.progressFrame);
-    elements.playButton.setAttribute('aria-pressed', 'false');
-    elements.playIcon.textContent = '▶';
-    elements.playLabel.textContent = 'Play timeline';
-    elements.progressBar.style.width = '0%';
-  }
-
-  function togglePlayback() {
-    if (state.playing) stopPlayback();
-    else startPlayback();
-  }
-
-  document.querySelectorAll('.decade-button').forEach((button) => {
-    button.addEventListener('click', () => setDecade(button.dataset.decade));
+    state.dragging = true;
+    exhibit.classList.add('dragging');
+    state.dragStartX = event.clientX;
+    state.dragStartTarget = state.target;
+    state.lastDragX = event.clientX;
+    state.lastDragTime = performance.now();
+    state.vel = 0;
+    if (exhibit.setPointerCapture) exhibit.setPointerCapture(event.pointerId);
   });
-  elements.search.addEventListener('input', (event) => {
-    state.query = event.target.value.trim().toLowerCase();
-    renderGrid();
+
+  exhibit.addEventListener('pointermove', (event) => {
+    if (!state.dragging) return;
+    const now = performance.now();
+    const nextTarget = clamp(state.dragStartTarget - ((event.clientX - state.dragStartX) / roomWidth) * 0.9, 0, LAST);
+    const dt = Math.max((now - state.lastDragTime) / 1000, 0.008);
+    state.vel = (nextTarget - state.target) / dt;
+    state.target = nextTarget;
+    state.lastDragX = event.clientX;
+    state.lastDragTime = now;
+    lastInput = now;
   });
-  elements.playButton.addEventListener('click', togglePlayback);
-  $('#previous-mechanic').addEventListener('click', () => selectMechanic(state.selected - 1));
-  $('#next-mechanic').addEventListener('click', () => selectMechanic(state.selected + 1));
+
+  function endDrag() {
+    if (!state.dragging) return;
+    state.dragging = false;
+    exhibit.classList.remove('dragging');
+    if (Math.abs(state.vel) < 0.08) state.vel = 0;
+    lastInput = performance.now();
+  }
+
+  window.addEventListener('pointerup', () => {
+    pointer.down = false;
+    endDrag();
+  });
+  window.addEventListener('pointercancel', () => {
+    pointer.down = false;
+    endDrag();
+  });
+
+  exhibit.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    state.target = clamp(state.target + delta * 0.0022, 0, LAST);
+    state.vel = 0;
+    lastInput = performance.now();
+  }, { passive: false });
 
   document.addEventListener('keydown', (event) => {
-    const tag = event.target.tagName;
-    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
-    if (isTyping || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const room = activeRoom();
+    const game = roomGame(room);
+    if (game && roomIsEngaged()) {
+      // Pointer inside the active plate: keys belong to the game, not the traverse.
+      const key = event.key.toLowerCase();
+      heldKeys.add(key);
+      if (game.handleKey && game.handleKey(roomGameState(room), event)) {
+        event.preventDefault();
+        return;
+      }
+      if (key.startsWith('arrow') || key === ' ' || (key.length === 1 && 'wasd'.includes(key))) {
+        event.preventDefault();
+      }
+      return;
+    }
+    heldKeys.clear();
     if (event.key === 'ArrowRight') {
       event.preventDefault();
-      selectMechanic(state.selected + 1);
+      stepTo(Math.round(state.target) + 1);
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      selectMechanic(state.selected - 1);
-    } else if (event.code === 'Space' && tag !== 'BUTTON' && tag !== 'A') {
-      event.preventDefault();
-      togglePlayback();
+      stepTo(Math.round(state.target) - 1);
+    } else if (event.key === 'Home') {
+      stepTo(0);
+    } else if (event.key === 'End') {
+      stepTo(LAST);
     }
   });
 
-  // The diagrams are intentionally small, animated editorial sketches rather than game reproductions.
-  const canvas = elements.canvas;
-  const ctx = canvas.getContext('2d');
-  let canvasWidth = 900;
-  let canvasHeight = 560;
+  document.addEventListener('keyup', (event) => {
+    heldKeys.delete(event.key.toLowerCase());
+  });
+  window.addEventListener('blur', () => heldKeys.clear());
 
-  function resizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * ratio);
-    canvas.height = Math.round(rect.height * ratio);
-    canvasWidth = rect.width;
-    canvasHeight = rect.height;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    drawFrame(performance.now());
-  }
+  window.addEventListener('pointermove', (event) => {
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    pointer.inside = true;
+  });
+  document.addEventListener('pointerout', (event) => {
+    if (!event.relatedTarget) pointer.inside = false;
+  });
+
+  // ---------- canvas scenes ----------
 
   function strokeLine(context, x1, y1, x2, y2, color, width = 1) {
     context.beginPath();
@@ -409,316 +482,106 @@
   }
 
   function drawBackground(context, width, height, accent) {
-    context.fillStyle = '#151c17';
+    context.fillStyle = '#0a0d0b';
     context.fillRect(0, 0, width, height);
-    context.strokeStyle = 'rgba(216, 250, 114, 0.045)';
+    context.strokeStyle = 'rgba(242, 241, 233, 0.04)';
     context.lineWidth = 1;
     const grid = 38;
-    for (let x = grid; x < width; x += grid) strokeLine(context, x, 0, x, height, 'rgba(216,250,114,0.045)');
-    for (let y = grid; y < height; y += grid) strokeLine(context, 0, y, width, y, 'rgba(216,250,114,0.045)');
+    for (let x = grid; x < width; x += grid) strokeLine(context, x, 0, x, height, 'rgba(242,241,233,0.04)');
+    for (let y = grid; y < height; y += grid) strokeLine(context, 0, y, width, y, 'rgba(242,241,233,0.04)');
     circle(context, width - 35, 35, 4, accent);
-    canvasLabel(context, 'PLAY ARCHIVE / LIVE SKETCH', 22, 29, '#59665c');
   }
 
-  function drawPong(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const centerX = width / 2;
-    strokeLine(context, centerX, 48, centerX, height - 38, 'rgba(241,240,232,0.18)', 2);
-    canvasLabel(context, '04', width * 0.32, 78, '#59665c', 'center');
-    canvasLabel(context, '02', width * 0.68, 78, '#59665c', 'center');
-    const leftY = height * (0.5 + Math.sin(time * 1.25) * 0.23);
-    const rightY = height * (0.5 + Math.cos(time * 1.1) * 0.23);
-    roundedRect(context, 34, leftY - 48, 9, 96, 4, accent);
-    roundedRect(context, width - 43, rightY - 48, 9, 96, 4, '#f1f0e8');
-    const ballX = width * (0.5 + Math.sin(time * 1.5) * 0.36);
-    const ballY = height * (0.5 + Math.cos(time * 1.9) * 0.29);
-    for (let i = 4; i > 0; i -= 1) {
-      circle(context, ballX - i * 12, ballY + i * 3, 3 + i * 0.5, `rgba(216,250,114,${0.08 + (4 - i) * 0.06})`);
-    }
-    circle(context, ballX, ballY, 9, accent);
-    canvasLabel(context, 'ONE BALL. NO LIMITS.', width / 2, height - 20, '#8b978d', 'center');
+  // ---------- canvas sizing + render loop ----------
+
+  function resizeRoom(room) {
+    const rect = room.canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    room.canvas.width = Math.round(rect.width * ratio);
+    room.canvas.height = Math.round(rect.height * ratio);
+    room.w = rect.width;
+    room.h = rect.height;
+    room.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    room.sized = true;
   }
 
-  function drawAlien(context, x, y, scale, color) {
-    roundedRect(context, x - 11 * scale, y - 8 * scale, 22 * scale, 16 * scale, 4 * scale, color);
-    circle(context, x - 6 * scale, y - 2 * scale, 2 * scale, '#151c17');
-    circle(context, x + 6 * scale, y - 2 * scale, 2 * scale, '#151c17');
-    strokeLine(context, x - 8 * scale, y + 8 * scale, x - 13 * scale, y + 14 * scale, color, 2 * scale);
-    strokeLine(context, x + 8 * scale, y + 8 * scale, x + 13 * scale, y + 14 * scale, color, 2 * scale);
-  }
-
-  function drawInvaders(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const offset = Math.sin(time * 1.5) * 8;
-    for (let row = 0; row < 3; row += 1) {
-      for (let column = 0; column < 6; column += 1) {
-        drawAlien(context, width * 0.2 + column * width * 0.12 + offset, 100 + row * 58, 0.85, row === 1 ? '#f1f0e8' : accent);
-      }
-    }
-    const playerX = width * (0.5 + Math.sin(time * 0.9) * 0.3);
-    roundedRect(context, playerX - 15, height - 70, 30, 12, 5, '#f1f0e8');
-    strokeLine(context, playerX, height - 70, playerX, height - 91, '#f1f0e8', 2);
-    const shotY = height - 95 - ((time * 130) % (height * 0.55));
-    strokeLine(context, playerX, shotY, playerX, shotY - 18, accent, 3);
-    canvasLabel(context, 'CLEAR THE WAVE', width / 2, height - 20, '#8b978d', 'center');
-  }
-
-
-  function drawPacman(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const left = width * 0.13;
-    const right = width * 0.87;
-    const top = 65;
-    const bottom = height - 55;
-    context.strokeStyle = '#8cc8ff';
-    context.lineWidth = 3;
-    context.strokeRect(left, top, right - left, bottom - top);
-    strokeLine(context, left + 70, top, left + 70, height * 0.46, '#8cc8ff', 3);
-    strokeLine(context, right - 70, height * 0.54, right - 70, bottom, '#8cc8ff', 3);
-    strokeLine(context, left, height * 0.55, width * 0.43, height * 0.55, '#8cc8ff', 3);
-    strokeLine(context, width * 0.57, height * 0.36, right, height * 0.36, '#8cc8ff', 3);
-    for (let x = left + 22; x < right - 10; x += 30) {
-      circle(context, x, top + 20, 2.5, '#f1f0e8');
-      circle(context, x, bottom - 20, 2.5, '#f1f0e8');
-    }
-    const pacX = width * (0.35 + Math.sin(time * 0.8) * 0.16);
-    const pacY = height * 0.55;
-    const mouth = 0.18 + Math.abs(Math.sin(time * 5)) * 0.22;
-    context.beginPath();
-    context.moveTo(pacX, pacY);
-    context.arc(pacX, pacY, 25, mouth * Math.PI, (2 - mouth) * Math.PI);
-    context.closePath();
-    context.fillStyle = accent;
-    context.fill();
-    const ghostX = width * (0.72 + Math.cos(time * 0.7) * 0.08);
-    const ghostY = height * 0.36 + Math.sin(time * 2) * 8;
-    roundedRect(context, ghostX - 18, ghostY - 18, 36, 38, 14, '#ff7b6b');
-    circle(context, ghostX - 7, ghostY - 3, 4, '#f1f0e8');
-    circle(context, ghostX + 7, ghostY - 3, 4, '#f1f0e8');
-    canvasLabel(context, 'LEARN THE PATTERN', width / 2, height - 20, '#8b978d', 'center');
-  }
-
-
-  function block(context, x, y, size, color) {
-    roundedRect(context, x, y, size, size, 2, color);
-    strokeLine(context, x + 4, y + 4, x + size - 4, y + 4, 'rgba(255,255,255,0.18)');
-  }
-
-  function drawTetris(context, width, height, time, mechanic) {
-    const boardWidth = Math.min(190, width * 0.32);
-    const boardHeight = height * 0.68;
-    const boardX = width * 0.5 - boardWidth / 2;
-    const boardY = 55;
-    const size = boardWidth / 6;
-    context.strokeStyle = 'rgba(241,240,232,0.25)';
-    context.strokeRect(boardX, boardY, boardWidth, boardHeight);
-    const colors = ['#ff9b6a', '#8cc8ff', '#d8fa72', '#c39bff'];
-    for (let row = 0; row < 8; row += 1) {
-      for (let column = 0; column < 6; column += 1) {
-        if ((row === 7 && column < 4) || (row === 6 && column === 1) || (row === 5 && column === 4)) {
-          block(context, boardX + column * size + 2, boardY + boardHeight - (row + 1) * size + 2, size - 4, colors[(row + column) % colors.length]);
-        }
-      }
-    }
-    const fallY = boardY + 12 + ((time * 65) % (boardHeight * 0.48));
-    const pieceX = boardX + size * 2;
-    [[0, 0], [1, 0], [2, 0], [1, 1]].forEach(([x, y]) => block(context, pieceX + x * size + 2, fallY + y * size + 2, size - 4, '#d8fa72'));
-    canvasLabel(context, 'NEXT', width * 0.79, 85, '#8b978d');
-    [[0, 0], [1, 0], [2, 0], [2, 1]].forEach(([x, y]) => block(context, width * 0.79 + x * 22, 105 + y * 22, 18, '#8cc8ff'));
-    canvasLabel(context, 'MAKE THE SPACE FIT', width / 2, height - 20, '#8b978d', 'center');
-  }
-
-  function drawMario(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const ground = height - 62;
-    strokeLine(context, 0, ground, width, ground, '#f1f0e8', 3);
-    for (let x = 0; x < width; x += 34) strokeLine(context, x, ground, x + 17, ground + 18, '#59665c');
-    roundedRect(context, width * 0.1, ground - 75, width * 0.22, 16, 2, '#8cc8ff');
-    roundedRect(context, width * 0.63, ground - 115, width * 0.2, 16, 2, '#8cc8ff');
-    roundedRect(context, width * 0.79, ground - 65, 45, 65, 3, '#59a96c');
-    const playerX = width * (0.22 + Math.sin(time * 0.75) * 0.1);
-    const playerY = ground - 38 - Math.abs(Math.sin(time * 3)) * 14;
-    roundedRect(context, playerX - 10, playerY - 13, 20, 26, 3, '#ff9b6a');
-    roundedRect(context, playerX - 12, playerY - 18, 24, 7, 2, '#f1f0e8');
-    circle(context, playerX + 5, playerY - 6, 2, '#151c17');
-    for (let i = 0; i < 3; i += 1) circle(context, width * 0.52 + i * 28, ground - 105 - Math.sin(time * 2 + i) * 5, 7, '#ffe66d', false);
-    canvasLabel(context, 'THE NEXT SCREEN IS A QUESTION', width / 2, height - 20, '#8b978d', 'center');
-  }
-
-  function drawDoom(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const vanishX = width * 0.5;
-    const vanishY = height * 0.46;
-    context.fillStyle = '#1d1918';
-    context.fillRect(0, 0, width, height);
-    [[0, 0], [width, 0], [0, height], [width, height]].forEach(([x, y]) => strokeLine(context, x, y, vanishX, vanishY, '#714b42', 2));
-    const doorWidth = 70 + Math.sin(time * 1.2) * 8;
-    const doorHeight = 110;
-    roundedRect(context, vanishX - doorWidth / 2, vanishY - doorHeight / 2, doorWidth, doorHeight, 2, '#0e120f', false);
-    strokeLine(context, vanishX, vanishY - doorHeight / 2, vanishX, vanishY + doorHeight / 2, accent, 2);
-    circle(context, vanishX, vanishY, 16, accent, false);
-    strokeLine(context, vanishX - 25, vanishY, vanishX + 25, vanishY, accent);
-    strokeLine(context, vanishX, vanishY - 25, vanishX, vanishY + 25, accent);
-    context.fillStyle = '#3b2925';
-    context.beginPath();
-    context.moveTo(width * 0.25, height);
-    context.lineTo(width * 0.39, height * 0.7);
-    context.lineTo(width * 0.47, height * 0.76);
-    context.lineTo(width * 0.4, height);
-    context.closePath();
-    context.fill();
-    canvasLabel(context, 'THE VIEW BECOMES THE PLAYER', width / 2, height - 20, '#a08278', 'center');
-  }
-
-  function drawSims(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const houseX = width * 0.2;
-    const houseY = 75;
-    const houseW = width * 0.6;
-    const houseH = height * 0.62;
-    context.strokeStyle = '#8cc8ff';
-    context.lineWidth = 2;
-    context.strokeRect(houseX, houseY, houseW, houseH);
-    strokeLine(context, houseX + houseW * 0.52, houseY, houseX + houseW * 0.52, houseY + houseH, '#8cc8ff');
-    strokeLine(context, houseX, houseY + houseH * 0.52, houseX + houseW, houseY + houseH * 0.52, '#8cc8ff');
-    roundedRect(context, houseX + 20, houseY + 20, houseW * 0.35, houseH * 0.25, 3, '#2b382e');
-    roundedRect(context, houseX + houseW * 0.62, houseY + houseH * 0.62, houseW * 0.25, houseH * 0.2, 3, '#2b382e');
-    const person = (x, y, color) => {
-      circle(context, x, y - 8, 5, color);
-      roundedRect(context, x - 5, y - 2, 10, 17, 4, color);
+  function localPointer(room) {
+    const rect = room.canvas.getBoundingClientRect();
+    return {
+      x: pointer.x - rect.left,
+      y: pointer.y - rect.top,
+      nx: (pointer.x - rect.left) / Math.max(rect.width, 1) - 0.5,
+      ny: (pointer.y - rect.top) / Math.max(rect.height, 1) - 0.5,
+      down: pointer.down,
+      inside: pointer.inside &&
+        pointer.x >= rect.left && pointer.x <= rect.right &&
+        pointer.y >= rect.top && pointer.y <= rect.bottom,
     };
-    person(houseX + houseW * (0.25 + Math.sin(time) * 0.08), houseY + houseH * 0.3, accent);
-    person(houseX + houseW * (0.72 + Math.cos(time * 0.8) * 0.08), houseY + houseH * 0.75, '#ff9b6a');
-    const heartY = houseY - 18 + Math.sin(time * 2) * 5;
-    context.fillStyle = '#ff7b6b';
-    context.font = '20px sans-serif';
-    context.fillText('♥', houseX + houseW * 0.48, heartY);
-    canvasLabel(context, 'SMALL NEEDS. BIG STORIES.', width / 2, height - 20, '#8b978d', 'center');
   }
 
-  function isoBlock(context, x, y, size, top, left, right) {
-    context.fillStyle = top;
-    context.beginPath();
-    context.moveTo(x, y - size * 0.5);
-    context.lineTo(x + size, y);
-    context.lineTo(x, y + size * 0.5);
-    context.lineTo(x - size, y);
-    context.closePath();
-    context.fill();
-    context.fillStyle = left;
-    context.beginPath();
-    context.moveTo(x - size, y);
-    context.lineTo(x, y + size * 0.5);
-    context.lineTo(x, y + size * 1.25);
-    context.lineTo(x - size, y + size * 0.75);
-    context.closePath();
-    context.fill();
-    context.fillStyle = right;
-    context.beginPath();
-    context.moveTo(x + size, y);
-    context.lineTo(x, y + size * 0.5);
-    context.lineTo(x, y + size * 1.25);
-    context.lineTo(x + size, y + size * 0.75);
-    context.closePath();
-    context.fill();
-  }
-
-  function drawMinecraft(context, width, height, time, mechanic) {
-    const size = Math.min(48, width * 0.065);
-    const centerX = width * 0.5;
-    const centerY = height * 0.57;
-    isoBlock(context, centerX - size * 1.2, centerY + size * 0.5, size, '#8fc76c', '#4f7545', '#365c3b');
-    isoBlock(context, centerX + size * 0.8, centerY + size * 0.5, size, '#8fc76c', '#4f7545', '#365c3b');
-    isoBlock(context, centerX - size * 0.2, centerY - size * 0.5, size, '#a8d96c', '#5b814c', '#3f653e');
-    const floatY = centerY - size * 1.8 - Math.sin(time * 2) * 8;
-    isoBlock(context, centerX + size * 1.3, floatY, size * 0.65, '#d8fa72', '#729b4c', '#4e713d');
-    roundedRect(context, centerX - 8, centerY - size * 1.4, 16, 28, 2, '#ff9b6a');
-    circle(context, centerX, centerY - size * 1.4 - 8, 8, '#f1f0e8');
-    canvasLabel(context, 'YOUR WORLD. YOUR RULES.', width / 2, height - 20, '#8b978d', 'center');
-  }
-
-  function drawFortnite(context, width, height, time, mechanic) {
-    const accent = mechanic.color;
-    const centerX = width * 0.5;
-    const centerY = height * 0.5;
-    const maxRadius = Math.min(width, height) * 0.37;
-    const radius = maxRadius * (0.76 + Math.sin(time * 0.8) * 0.12);
-    circle(context, centerX, centerY, maxRadius, 'rgba(140,200,255,0.18)', false);
-    circle(context, centerX, centerY, radius, accent, false);
-    circle(context, centerX, centerY, radius + 7, 'rgba(216,250,114,0.16)', false);
-    const players = [[-0.45, -0.2, '#ff9b6a'], [0.28, -0.35, '#d8fa72'], [0.42, 0.25, '#f1f0e8'], [-0.25, 0.38, '#8cc8ff']];
-    players.forEach(([x, y, color], index) => {
-      const px = centerX + x * maxRadius + Math.sin(time + index) * 5;
-      const py = centerY + y * maxRadius + Math.cos(time + index) * 5;
-      circle(context, px, py, 6, color);
-      strokeLine(context, px, py + 6, px, py + 16, color, 3);
+  function drawRooms(now) {
+    const c = clamp(state.pos, 0, LAST);
+    rooms.forEach((room, index) => {
+      if (Math.abs(index - c) > 1.35) return;
+      if (!room.sized) resizeRoom(room);
+      if (!room.sized) return;
+      room.ctx.clearRect(0, 0, room.w, room.h);
+      drawBackground(room.ctx, room.w, room.h, room.mech.color);
+      const ptr = localPointer(room);
+      const game = roomGame(room);
+      if (game) {
+        if (!reduceMotion || ptr.inside) game.update(roomGameState(room), frameDt, heldKeys, ptr);
+        game.draw(room.ctx, roomGameState(room), room.w, room.h, now / 1000);
+      }
     });
-    canvasLabel(context, 'THE ARENA IS SHRINKING', width / 2, height - 20, '#8b978d', 'center');
   }
 
-  function drawCrew(context, x, y, scale, color, facing = 1) {
-    roundedRect(context, x - 13 * scale, y - 25 * scale, 26 * scale, 38 * scale, 12 * scale, color);
-    roundedRect(context, x - 9 * scale, y - 21 * scale, 18 * scale, 10 * scale, 4 * scale, '#b9e5ef');
-    circle(context, x + facing * 5 * scale, y - 17 * scale, 2 * scale, '#151c17');
-    strokeLine(context, x - 7 * scale, y + 12 * scale, x - 9 * scale, y + 25 * scale, color, 5 * scale);
-    strokeLine(context, x + 7 * scale, y + 12 * scale, x + 9 * scale, y + 25 * scale, color, 5 * scale);
-    strokeLine(context, x + facing * 12 * scale, y - 4 * scale, x + facing * 23 * scale, y - 4 * scale, color, 5 * scale);
+  let lastFrame = performance.now();
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    frameDt = Math.min((now - lastFrame) / 1000, 0.05);
+    lastFrame = now;
+
+    if (!state.dragging) {
+      if (Math.abs(state.vel) > 0.0004) {
+        state.target = clamp(state.target + state.vel * frameDt, 0, LAST);
+        state.vel *= Math.exp(-frameDt * 2.2);
+      }
+      if (!state.dragging && Math.abs(state.vel) <= 0.0004 && now - lastInput > 260) {
+        const snapped = Math.round(state.target);
+        state.target += (snapped - state.target) * Math.min(1, frameDt * 5);
+      }
+      const ease = reduceMotion ? 1 : 1 - Math.exp(-frameDt * 7);
+      state.pos += (state.target - state.pos) * ease;
+    } else {
+      const ease = 1 - Math.exp(-frameDt * 18);
+      state.pos += (state.target - state.pos) * ease;
+    }
+
+    updateWorld();
+    drawRooms(now);
   }
 
-  function drawAmongUs(context, width, height, time, mechanic) {
-    const centerX = width * 0.5;
-    const centerY = height * 0.53;
-    context.fillStyle = 'rgba(255,155,106,0.08)';
-    context.beginPath();
-    context.moveTo(width * 0.25, height * 0.35);
-    context.lineTo(width * 0.62, height * 0.15);
-    context.lineTo(width * 0.62, height * 0.65);
-    context.closePath();
-    context.fill();
-    drawCrew(context, width * 0.25, centerY, 1.25, '#8cc8ff', 1);
-    drawCrew(context, width * 0.48, centerY + 20, 1.25, '#d8fa72', -1);
-    drawCrew(context, width * 0.73, centerY - 10, 1.25, '#ff7b6b', -1);
-    roundedRect(context, centerX - 28, height - 75, 56, 25, 4, '#59665c', false);
-    for (let x = centerX - 18; x <= centerX + 18; x += 12) strokeLine(context, x, height - 69, x, height - 56, '#59665c', 2);
-    canvasLabel(context, 'WHO CAN YOU TRUST?', width / 2, height - 20, '#8b978d', 'center');
+  // ---------- boot ----------
+
+  const deepLink = Number(new URLSearchParams(window.location.search).get('level'));
+  if (Number.isFinite(deepLink) && deepLink >= 1) {
+    state.pos = state.target = clamp(deepLink - 1, 0, LAST);
   }
 
-  const scenes = {
-    pong: drawPong,
-    invaders: drawInvaders,
-    pacman: drawPacman,
-    tetris: drawTetris,
-    mario: drawMario,
-    doom: drawDoom,
-    sims: drawSims,
-    minecraft: drawMinecraft,
-    fortnite: drawFortnite,
-    amongus: drawAmongUs,
-  };
+  measure();
+  rooms.forEach((room) => {
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => resizeRoom(room)).observe(room.canvas);
+    }
+  });
+  window.addEventListener('resize', () => {
+    measure();
+    rooms.forEach((room) => resizeRoom(room));
+  });
 
-  function drawFrame(now) {
-    if (!ctx) return;
-    const mechanic = currentMechanic();
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-    drawBackground(ctx, canvasWidth, canvasHeight, mechanic.color);
-    const scene = scenes[mechanic.scene] || drawPong;
-    scene(ctx, canvasWidth, canvasHeight, now / 1000, mechanic);
-  }
-
-  function animateCanvas(now) {
-    drawFrame(now);
-    if (!reduceMotion) requestAnimationFrame(animateCanvas);
-  }
-
-  renderTimeline();
-  renderGrid();
-  updateDetail();
-  resizeCanvas();
-  if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(resizeCanvas);
-    observer.observe(canvas);
-  } else {
-    window.addEventListener('resize', resizeCanvas);
-  }
-  requestAnimationFrame(animateCanvas);
+  updateWorld();
+  requestAnimationFrame(frame);
 })();
