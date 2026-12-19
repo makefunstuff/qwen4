@@ -1,212 +1,264 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The House Surgeon — St. Cuthbert's Workhouse, 1850</title>
-<meta name="description" content="Play the house surgeon of a London workhouse in 1850. Bleed, dose, pray — or guess at cleanliness. Most of your patients will die. Learn why.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%23a33b2e'/%3E%3Cpath d='M8 3v10M4 8h8' stroke='%23a33b2e'/%3E%3C/svg%3E">
+<title>The Night Ward — St. Cuthbert's, 1850</title>
+<meta name="description" content="One night. Six beds. One pair of hands. A workhouse ward in 1850, before anyone knew what a germ was. Triage, discover, and bury the difference.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%23c9a86a'/%3E%3Cpath d='M8 3v10M4 8h8' stroke='%23c9a86a'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Special+Elite&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#d8c9a3;--paper2:#cbb98d;--ink:#2b2013;--ink2:#5a4630;--red:#8e2f22;--red2:#b03a28;--black:#12100c;--bone:#e9dfc6}
-*{margin:0;padding:0;box-sizing:border-box}::selection{background:#8e2f22;color:#e9dfc6}
-body{background:#0c0a07;color:var(--bone);font-family:'IM Fell English',Georgia,serif;min-height:100vh;overflow-x:hidden}
-/* candlelight */
-body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(700px 480px at 78% 18%,rgba(255,170,70,.16),transparent 65%),radial-gradient(900px 700px at 50% 120%,rgba(0,0,0,.8),transparent 60%);animation:flick 4s infinite}
-@keyframes flick{0%,100%{opacity:1}42%{opacity:.85}44%{opacity:1}70%{opacity:.92}}
-main{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:34px 20px 70px}
-.mono{font-family:'IBM Plex Mono',monospace}.type{font-family:'Special Elite',monospace}
-.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline;border-bottom:1px solid #4a3b22;padding-bottom:12px}
-.top .l{font-family:'IM Fell English SC',serif;font-size:22px;letter-spacing:.06em}
-.top a{color:#c9a86a;text-decoration:none}.top a:hover{text-decoration:underline}
-h1{font-family:'IM Fell English SC',serif;font-weight:400;font-size:clamp(44px,8vw,86px);line-height:.95;margin:34px 0 10px}
-h1 em{font-family:'IM Fell English',serif;font-style:italic;text-transform:none}
-.lede{font-size:clamp(19px,2.6vw,24px);line-height:1.6;max-width:720px;color:#ddd0b2}
-.lede b{color:#e9c98f;font-weight:400}
-.start{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-button{font-family:'Special Elite',monospace;font-size:14px;background:var(--paper);color:var(--ink);border:1px solid #8a764e;padding:13px 22px;cursor:pointer;letter-spacing:.03em;box-shadow:2px 3px 0 #000}
-button:hover{background:#efe3c0;transform:translate(-1px,-1px)}button:active{transform:none;box-shadow:1px 1px 0 #000}
-button:disabled{opacity:.4;cursor:default;transform:none}
-button.dark{background:#1c1710;color:var(--bone);border-color:#5a4630}button.dark:hover{background:#2c2416}
-/* ward */
-#ward{display:none;margin-top:36px}
-#ward.on{display:block}
-.casehead{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:end}
-.casehead h2{font-family:'IM Fell English SC',serif;font-weight:400;font-size:clamp(32px,5vw,48px)}
-.casehead .who{color:#b8a984;font-style:italic}
-.daybox{text-align:right}.daybox b{font-family:'IM Fell English SC',serif;font-size:40px;color:#e9c98f}
-.daybox span{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.25em;color:#8f7f5f}
-.wardgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-top:20px}
-@media(max-width:760px){.wardgrid{grid-template-columns:1fr}}
-.bed{border:1px solid #4a3b22;background:linear-gradient(180deg,#1a150d,#100d08);padding:20px;position:relative;overflow:hidden}
-.bed .label,.panel .label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.28em;color:#8f7f5f;text-transform:uppercase}
-.patient{margin:18px auto 6px;width:min(420px,90%);display:block}
-.patient .chest{transform-origin:210px 130px;animation:breathe 3.2s ease-in-out infinite}
-@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.045)}}
-.patient.dead .chest{animation:none}.patient.dead{filter:grayscale(.9) brightness(.75)}
-.patient .skin{transition:fill 1s}
-.vitals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
-.vital{border:1px solid #3a2e1a;padding:10px 8px;text-align:center;background:rgba(0,0,0,.35)}
-.vital b{display:block;font-family:'IM Fell English SC',serif;font-size:26px;font-weight:400}
-.vital span{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;color:#8f7f5f;text-transform:uppercase}
-.vital.bad b{color:#e06a52}.vital.good b{color:#9ec4a8}
-.complaint{margin-top:16px;font-style:italic;line-height:1.6;color:#ddd0b2;border-left:3px solid #8e2f22;padding-left:14px}
-.panel{border:1px solid #4a3b22;background:var(--paper);color:var(--ink);padding:20px;min-height:420px;box-shadow:5px 6px 0 rgba(0,0,0,.6)}
-.panel h3{font-family:'Special Elite',monospace;font-weight:400;font-size:16px;border-bottom:1px solid #8a764e;padding-bottom:10px;margin-bottom:12px}
-#log{font-family:'Special Elite',monospace;font-size:13.5px;line-height:1.75;max-height:520px;overflow:auto}
-#log p{padding:7px 0;border-bottom:1px dotted #9b8a64}
-#log .day{color:var(--red);letter-spacing:.08em}
-#log .death{color:var(--red);font-weight:bold}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-@media(max-width:480px){.actions{grid-template-columns:1fr}}
-.act{text-align:left;background:#efe3c0;padding:12px 14px;box-shadow:2px 3px 0 #6b5732}
-.act small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink2);letter-spacing:.06em;margin-top:4px;line-height:1.5}
-.act:hover{background:#fff6d8}
-.truth{display:none;margin-top:20px;border:1px solid #6b5732;background:#efe3c0;color:var(--ink);padding:24px;box-shadow:5px 6px 0 rgba(0,0,0,.6)}
-.truth.on{display:block}
-.truth h3{font-family:'IM Fell English SC',serif;font-weight:400;font-size:30px}
-.truth .verdict{font-family:'Special Elite',monospace;font-size:15px;margin:10px 0 14px}
-.truth p{line-height:1.7;font-size:17px}.truth p+p{margin-top:12px}
-.truth b{color:var(--red)}
-.next{margin-top:20px}
-.tally{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
-.tally div{border:1px solid #4a3b22;padding:12px 18px}.tally b{font-family:'IM Fell English SC',serif;font-size:30px;color:#e9c98f;display:block}
-footer{margin-top:80px;border-top:1px solid #3a2e1a;padding-top:22px;color:#8f7f5f;line-height:1.8;font-style:italic;max-width:760px}
-footer b{color:#c9a86a;font-weight:400}
+:root{--bone:#ece1c4;--dim:#b3a37e;--faint:#7d6e52;--gold:#c9a86a;--red:#b03a28;--red2:#e06a52;--paper:#d8c9a3;--ink:#2b2013}
+*{margin:0;padding:0;box-sizing:border-box}::selection{background:#b03a28;color:#ece1c4}
+html{scroll-behavior:smooth}body{background:#070503;color:var(--bone);font-family:'IM Fell English',Georgia,serif;overflow-x:hidden}
+#gl{position:fixed;inset:0;z-index:0}canvas.webgl{display:block}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,transparent 30%,rgba(0,0,0,.62) 82%,rgba(0,0,0,.94) 100%)}
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;z-index:3;max-width:1240px;margin:0 auto;padding:0 22px 80px}
+/* opening */
+#intro{padding:13vh 0 9vh;text-align:center;transition:opacity 1.2s,transform 1.2s}
+#intro.gone{opacity:0;transform:translateY(-18px);pointer-events:none;position:absolute;inset:0}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.4em;color:var(--gold);text-transform:uppercase}
+h1{font-family:'IM Fell English SC',serif;font-weight:400;font-size:clamp(58px,11vw,138px);line-height:.9;margin:20px 0}
+h1 em{font-family:'IM Fell English',serif;font-style:italic}
+.intro-lede{max-width:760px;margin:0 auto;font-size:clamp(19px,2.6vw,24px);line-height:1.65;font-style:italic;color:#ddd0b2}
+.intro-lede b{color:var(--gold);font-weight:400}
+.intro-meta{margin-top:30px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:var(--faint);line-height:2}
+button{font-family:'Special Elite',monospace;font-size:14px;background:var(--paper);color:var(--ink);border:1px solid #8a764e;padding:14px 26px;cursor:pointer;box-shadow:3px 4px 0 #000;transition:.2s}
+button:hover{background:#f2e6c4;transform:translate(-1px,-1px)}button:disabled{opacity:.35;cursor:default;transform:none}
+button.dark{background:#191310;color:var(--bone);border-color:#5a4630}button.dark:hover{background:#2a2113}
+#enterBtn{margin-top:34px;font-size:17px;padding:18px 38px}
+.drift{margin-top:44px;color:var(--faint);font-style:italic}
+/* HUD */
+#hud{display:none;margin-top:26px}
+#hud.on{display:block}
+.hudtop{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;border-bottom:1px solid #4a3b22;padding-bottom:14px}
+.clock{font-family:'IM Fell English SC',serif;font-size:clamp(38px,6vw,58px);line-height:1}
+.clock small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--faint);margin-top:6px}
+.resources{display:flex;gap:10px;flex-wrap:wrap}
+.res{border:1px solid #4a3b22;padding:10px 14px;text-align:center;min-width:104px;background:rgba(10,8,5,.55)}
+.res b{display:block;font-size:24px;color:#e9c98f;font-weight:400;font-family:'IM Fell English SC',serif}
+.res span{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
+.res.dirty{border-color:var(--red);background:rgba(120,20,10,.25)}.res.dirty b{color:var(--red2)}
+.res.clean b{color:#9ec4a8}
+.phasebar{display:flex;gap:4px;margin:14px 0 6px}
+.phasebar i{flex:1;height:4px;background:#2c2314}.phasebar i.used{background:var(--gold)}.phasebar i.now{background:var(--red)}
+.phase-note{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:var(--faint);text-transform:uppercase}
+.ward{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+@media(max-width:900px){.ward{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.ward{grid-template-columns:1fr}}
+.bed{border:1px solid #4a3b22;background:rgba(16,12,7,.82);backdrop-filter:blur(4px);padding:18px;cursor:pointer;transition:.3s;position:relative}
+.bed:hover{border-color:var(--gold);transform:translateY(-3px)}
+.bed.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 22px 44px rgba(0,0,0,.6)}
+.bed.dead{opacity:.55;filter:grayscale(.8)}.bed.saved{border-color:#6f9a8e}
+.bed .no{position:absolute;top:12px;right:14px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--faint)}
+.bed h3{font-family:'IM Fell English SC',serif;font-weight:400;font-size:24px;padding-right:34px}
+.bed .who{font-style:italic;color:var(--dim);font-size:15px;margin-top:2px}
+.face{font-size:34px;line-height:1;margin:14px 0 8px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.bed .sym{font-style:italic;line-height:1.55;color:#ddd0b2;min-height:48px}
+.meters{margin-top:14px}.meter{margin:7px 0}
+.meter label{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
+.meter .tr{height:5px;background:#2a2113;margin-top:4px}.meter .tr i{display:block;height:100%;transition:width .6s}
+.m-infection{background:linear-gradient(90deg,#8e2f22,#e06a52)}.m-strength{background:linear-gradient(90deg,#6f9a8e,#9ec4a8)}
+.tag{display:inline-block;margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;padding:5px 8px;border:1px solid #5a4630;color:var(--dim)}
+.tag.bad{border-color:var(--red);color:var(--red2)}.tag.good{border-color:#6f9a8e;color:#9ec4a8}
+/* action deck */
+.deck{display:none;margin-top:16px;border:1px solid #6b5732;background:var(--paper);color:var(--ink);padding:22px;box-shadow:6px 7px 0 rgba(0,0,0,.6)}
+.deck.on{display:block}
+.deck h3{font-family:'Special Elite',monospace;font-weight:400;font-size:16px}
+.deck .who-line{font-style:italic;margin:6px 0 16px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:760px){.acts{grid-template-columns:repeat(2,1fr)}}@media(max-width:460px){.acts{grid-template-columns:1fr}}
+.act{text-align:left;background:#efe3c0;padding:13px 15px;box-shadow:2px 3px 0 #6b5732}
+.act small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink2);line-height:1.55;margin-top:5px}
+.act.warn small{color:#8e2f22}
+.global-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px dashed #8a764e}
+.global-acts button{background:#2b2013;color:var(--bone);box-shadow:none;border-color:#8a764e}
+.global-acts button:hover{background:#4a3a24}
+/* journal */
+.journal{display:none;margin-top:16px;border:1px solid #4a3b22;background:rgba(16,12,7,.82);padding:20px}
+.journal.on{display:block}
+.journal h3{font-family:'IM Fell English SC',serif;font-weight:400;font-size:22px;margin-bottom:10px}
+#log{font-family:'Special Elite',monospace;font-size:13.5px;line-height:1.75;max-height:260px;overflow:auto}
+#log p{padding:6px 0;border-bottom:1px dotted #4a3b22}
+#log .t{color:var(--gold)}#log .death{color:var(--red2)}
+/* ending */
+#ending{display:none;margin-top:40px;border:1px solid #6b5732;background:var(--paper);color:var(--ink);padding:clamp(24px,4vw,44px);box-shadow:8px 9px 0 rgba(0,0,0,.6)}
+#ending.on{display:block}
+#ending h2{font-family:'IM Fell English SC',serif;font-weight:400;font-size:clamp(36px,6vw,58px)}
+#ending .score{font-family:'Special Elite',monospace;font-size:17px;margin:14px 0;line-height:1.7}
+#ending p{line-height:1.7;font-size:17px;max-width:720px}#ending p+p{margin-top:12px}
+#ending b{color:var(--red)}
+#ending ul{margin:16px 0 0 20px;line-height:1.9}
+footer{margin-top:70px;border-top:1px solid #3a2e1a;padding-top:22px;color:var(--faint);font-style:italic;line-height:1.8}
+footer a{color:var(--gold);text-decoration:none}
 </style></head>
-<body><main>
-<div class="top"><span class="l">St. Cuthbert's Workhouse Infirmary</span><span class="mono" style="font-size:11px;letter-spacing:.2em">LONDON · 1850 · NO ANAESTHETIC · NO GERM THEORY</span><a href="../">← qwen4</a></div>
-
-<h1>You are the house<br><em>surgeon.</em></h1>
-<p class="lede">Five beds. A candle, a lancet, and laudanum. You have never heard of a germ, and neither has anyone else — <b>you will bleed people to cure fevers, and it will feel right.</b> Treat each patient for a day at a time. Watch what actually happens. Then read what the autopsy — and 25 years of science — found.</p>
-<div class="start">
-  <button id="startBtn">▶ Begin the night shift</button>
-  <span class="mono" style="font-size:11px;color:#8f7f5f;letter-spacing:.15em">EACH BUTTON = ONE DAY · NO UNDO · SOME CURES KILL</span>
-</div>
-
-<section id="ward">
-  <div class="casehead">
-    <div><h2 id="cName">—</h2><p class="who" id="cWho"></p></div>
-    <div class="daybox"><b id="cDay">Day 1</b><span id="cOf">OF UNKNOWN ENDING</span></div>
-  </div>
-  <div class="wardgrid">
-    <div class="bed">
-      <span class="label">The bed · ward B</span>
-      <svg class="patient" id="patientSvg" viewBox="0 0 420 210" role="img" aria-label="Patient in bed">
-        <rect x="18" y="118" width="384" height="20" rx="6" fill="#3a2e1a"/><rect x="18" y="138" width="14" height="46" fill="#241c0f"/><rect x="388" y="138" width="14" height="46" fill="#241c0f"/>
-        <rect x="24" y="100" width="372" height="26" rx="12" fill="#cfc0a0"/>
-        <g class="chest"><path d="M78 108 Q110 62 168 72 Q230 82 268 108 Z" fill="#6e5a3e"/><path d="M168 72 Q150 96 152 108 L188 108 Q186 88 168 72" fill="#4a3a24"/></g>
-        <ellipse class="skin" id="skin" cx="88" cy="92" rx="26" ry="22" fill="#c9a184"/>
-        <path d="M66 84 Q88 58 112 84 Q88 72 66 84" fill="#2b2013"/>
-        <circle cx="80" cy="90" r="2.2" fill="#1a1208"/><circle cx="97" cy="90" r="2.2" fill="#1a1208"/><path d="M82 104 Q89 107 96 104" stroke="#5a4630" fill="none"/>
-        <path d="M30 160 Q210 190 390 160 L390 182 Q210 208 30 182Z" fill="#7d7462"/>
-      </svg>
-      <div class="vitals">
-        <div class="vital" id="vFev"><b>—</b><span>Fever</span></div>
-        <div class="vital" id="vPul"><b>—</b><span>Pulse /min</span></div>
-        <div class="vital" id="vBlo"><b>—</b><span>Blood left</span></div>
-        <div class="vital" id="vStr"><b>—</b><span>Strength</span></div>
-      </div>
-      <p class="complaint" id="cComplaint"></p>
-    </div>
-    <div class="panel">
-      <h3>✚ CASE BOOK — your hand, your notes</h3>
-      <div id="log"></div>
-    </div>
-  </div>
-  <div class="actions" id="actions"></div>
-  <div class="truth" id="truth"></div>
+<body>
+<div id="gl"></div><div class="vig"></div><div class="grain"></div>
+<main>
+<section id="intro">
+  <p class="eyebrow">St. Cuthbert's Workhouse · Ward B · London</p>
+  <h1>The Night <em>Ward</em></h1>
+  <p class="intro-lede">One night. Six beds. One pair of hands.<br>
+  You are the house surgeon in <b>1850</b> — before germs, before anaesthetic, before anyone believed soap could save a life.
+  Treat the fever, bleed the congestion, dose the laudanum… <b>or notice what actually works.</b></p>
+  <p class="intro-meta">12 PHASES · 6 PATIENTS · 1 PAIR OF HANDS THAT CARRIES SICKNESS<br>
+  DRAG TO LOOK AROUND THE WARD · YOUR HANDS REMEMBER EVERY PATIENT YOU TOUCH</p>
+  <button id="enterBtn">✦ Enter the ward — 11 p.m.</button>
+  <p class="drift">Headphones recommended. The ward breathes, the candles gutter, and the night keeps its own time.</p>
 </section>
 
-<div class="tally" id="tally" style="display:none">
-  <div><b id="tSaved">0</b>survived</div><div><b id="tDead">0</b>died on your watch</div><div><b id="tBleed">0</b>patients bled</div><div><b id="tHands">0</b>times hands washed</div>
-</div>
+<section id="hud">
+  <div class="hudtop">
+    <div class="clock"><span id="clock">11:00 PM</span><small id="phaseLabel">PHASE 1 OF 12 · ONE ACTION</small></div>
+    <div class="resources">
+      <div class="res" id="resHands"><b id="rHands">Clean</b><span>Your hands</span></div>
+      <div class="res"><b id="rLau">6</b><span>Laudanum doses</span></div>
+      <div class="res"><b id="rLinen">4</b><span>Clean linen sets</span></div>
+      <div class="res"><b id="rWater">Dry</b><span>Boiled water</span></div>
+      <div class="res"><b id="rSaved">0 / 6</b><span>Alive at dawn</span></div>
+    </div>
+  </div>
+  <div class="phasebar" id="phasebar"></div>
+  <p class="phase-note">Click a bed to examine a patient · every action takes a phase · touching a patient dirties your hands · dirty hands carry what you have just seen</p>
+  <div class="ward" id="ward"></div>
+  <div class="deck" id="deck"></div>
+  <div class="journal" id="journal"><h3>✚ Case Book — what you have seen</h3><div id="log"></div></div>
+</section>
 
+<section id="ending"></section>
 <footer>
-<p><b>What this ward teaches, in one breath:</b> bleeding, blistering and laudanum treated the <i>signs</i> — fever, pain, restlessness — while the real enemy multiplied untouched. The things that actually saved people in the 1850s were boring: clean hands, clean water, ventilation, isolation, rest. You probably did some of the boring ones and still lost patients. So did Semmelweis, whose colleagues called him a madman for insisting on soap.</p>
-<p style="margin-top:12px">Cases and figures are composites from Bills of Mortality and hospital records, rounded. The workhouse is invented; the dying is not. · <a href="../" style="color:#c9a86a">qwen4</a></p>
+<p><b>Why this is built this way:</b> the real discovery was not a single genius moment. It was pattern-recognition under pressure — Semmelweis noticing that the ward where doctors came straight from autopsies killed ten times more mothers than the ward where midwives worked. This game hides that pattern in six beds and lets you find it, or not.</p>
+<p style="margin-top:10px">Patient cases are composites from Bills of Mortality and 1840s–50s hospital records. Figures are rounded; the dying is not. · <a href="../">qwen4</a> · Built in one HTML file — Three.js ward, Web Audio heartbeat &amp; candlelight, no assets.</p>
 </footer>
 </main>
-<script>
-const CASES=[
-{name:"Mrs. Ada Wren",who:"Age 34 · seamstress · just delivered a son, 2 days ago",complaint:"“She seemed well yesterday. This morning the nurse says her brow is burning and she is crying out in her sleep.”",start:{inf:55,feb:39.6,pul:118,blood:100,str:55},rate:9,
- actions:[
-  {label:"🩸 Bleed her — 12 oz",sub:"The standard for fever. ‘Let the corrupt blood out.’",fx:{feb:-1.1,pul:-8,blood:-18,str:-6,inf:2},note:"You take twelve ounces. The fever dips by evening. The midwife nods approvingly."},
-  {label:"💉 Wash your hands first, then examine",sub:"Chlorinated lime, as Semmelweis preaches in Vienna.",fx:{inf:-16,feb:-.2,pul:-2,str:2,infRate:-2},note:"Your hands smell of bleach. The ward smells worse. You write it down anyway."},
-  {label:"🌡️ Warm bed, fresh linen, rest",sub:"Do almost nothing. Watch.",fx:{inf:-4,feb:-.4,pul:-4,str:5},note:"She sleeps. The sheets are clean for once. You leave her be."},
-  {label:"🍶 Laudanum",sub:"Opium in brandy. She will stop crying out.",fx:{feb:-.3,pul:-12,str:-4,inf:3},note:"She goes quiet within the hour. Quiet is not the same as better."}],
- truth:{verdict:"SHE HAD CHILDBED FEVER — streptococcal infection carried in on unwashed hands, most likely yours.",
-  body:["In the lying-in wards of the 1840s, <b>one mother in ten died</b> of this — often after two perfectly well days, exactly like Ada. Doctors examined patients after autopsies and before deliveries, and the infection travelled with them.",
-  "Ignaz Semmelweis proved hand-washing cut deaths from <b>1 in 10 to 1 in 300</b>. He was mocked, dismissed, and died in an asylum in 1865. His idea took another 25 years to be believed."]}},
-{name:"Thomas Bell",who:"Age 27 · dock labourer · coughing for a month",complaint:"“Coughs up blood at night. The cold got into his chest, the foreman says. He lost two stone.”",start:{inf:48,feb:38.4,pul:96,blood:100,str:42},rate:6,
- actions:[
-  {label:"🩸 Bleed him — 16 oz",sub:"For congestion of the chest.",fx:{feb:-1.0,pul:-6,blood:-20,str:-8,inf:3},note:"Sixteen ounces. The blood is dark and slow. His cough eases — for a day."},
-  {label:"🪟 Ventilate the ward, open windows",sub:"Bad air is blamed for consumption. It is half right.",fx:{inf:-6,feb:-.3,pul:-3,str:3},note:"Cold air rushes in. Thomas shivers, but the ward smells of river instead of rot."},
-  {label:"🍶 Laudanum at night",sub:"So he can sleep through the coughing fits.",fx:{pul:-10,str:-3,inf:2},note:"He sleeps. In the morning the sputum cup is full of blood again."},
-  {label:"🥣 Good food, broth, rest",sub:"The workhouse ration, doubled. Costs you from your own purse.",fx:{inf:-5,feb:-.3,str:10},note:"You buy broth from the costermonger. His eyes brighten at the smell. It does not cure the cough."}],
- truth:{verdict:"CONSUMPTION — tuberculosis, a bacterium Koch would name in 1882.",
-  body:["TB hollowed out <b>one in seven of all who died</b> in Victorian England. The sick were sent to sanatoria to die slowly, apart, in fresh air — fresh air helped a little, because it diluted the germs.",
-  "The cure came only with antibiotics in the 1940s. Before that, the best medicine was food, rest, and being lucky enough to live somewhere less crowded than a dockside tenement."]}},
-{name:"Little Mary Okafor",who:"Age 4 · fever for 3 days, now breathing fast",complaint:"“She is hot as a stove and pulling at her ears. The doctor before you bled her twice.”",start:{inf:62,feb:40.1,pul:142,blood:72,str:30},rate:11,
- actions:[
-  {label:"🩸 Bleed her again",sub:"She is still fevered. The book says again.",fx:{feb:-1.2,pul:-10,blood:-22,str:-10,inf:4},note:"The lancet is too big for her arm. You take what you can. She goes very pale."},
-  {label:"💧 Cool water, sponging, shade",sub:"Nurses do this. Doctors rarely do.",fx:{feb:-1.4,pul:-6,str:2,inf:-3},note:"Cool cloths. She whimpers less. Her forehead cools for an hour at a time."},
-  {label:"🍶 Laudanum, half a dose",sub:"For a child. The apothecary winces.",fx:{feb:-.2,pul:-18,str:-6,inf:3},note:"She sleeps heavily. Too heavily. You keep one hand on her chest, counting."},
-  {label:"🤲 Wash your hands, change her bedding",sub:"She has lain in damp sheets since Monday.",fx:{inf:-10,feb:-.5,str:4},note:"Dry sheets. Clean hands. Her breathing steadies — a little."}],
- truth:{verdict:"PNEUMONIA — ‘the captain of the men of death.’",
-  body:["Pneumonia was the leading killer of children in the 19th century, and a common end for <b>everyone</b> who caught a cold in a damp house. There was no cure. Bleeding a feverish four-year-old removed the blood she needed to fight it.",
-  "Penicillin (1940s) turned pneumonia from a death sentence into a week of tablets. Today it still kills over a million children a year — almost all where antibiotics and clean water are scarce."]}},
-{name:"Mr. Henry Cole",who:"Age 51 · steward · cut his hand on a broken bottle, 5 days ago",complaint:"“The cut looked clean. Now the arm is swollen to the elbow and he cannot close his fist.”",start:{inf:58,feb:38.9,pul:104,blood:100,str:48},rate:8,
- actions:[
-  {label:"🔥 Cauterise it — hot iron",sub:"Seal the wound. Old, honourable, terrifying.",fx:{inf:-14,feb:-.6,pul:6,str:-6},note:"He screams. The iron seals the skin. Beneath it, the swelling does not stop."},
-  {label:"🧼 Wash wound with clean water, dress daily",sub:"No theory for it. It just seems clean.",fx:{inf:-18,feb:-.6,str:3},note:"You wash it in boiled water, fresh bandage each day. The redness edges back, slowly."},
-  {label:"🩸 Bleed him — 12 oz",sub:"For the inflammation.",fx:{feb:-1.0,pul:-8,blood:-18,str:-6,inf:3},note:"Twelve ounces for a sore hand. He looks at you as if you have lost your mind."},
-  {label:"🍶 Laudanum",sub:"So he can bear the dressings.",fx:{pul:-10,str:-3,inf:2},note:"The pain quiets. The arm swells on."}],
- truth:{verdict:"CELLULITIS, likely turning to blood-poisoning — staphylococci in an unwashed wound.",
-  body:["Before antisepsis, <b>one in five surgical patients died of wound infection</b>. Joseph Lister sprayed carbolic acid on wounds in 1867 and deaths fell sharply — and surgeons still laughed at him for years.",
-  "Antibiotics finished the job. A wound like Henry's today is a course of tablets. In 1850, amputation was the kind option."]}},
-{name:"The Cholera Row",who:"Six patients, one ward · rice-water stools since dawn",complaint:"“They are going grey and shrivelled before your eyes. The pump at the end of the street, the nurse says. Everyone uses it.”",start:{inf:66,feb:36.2,pul:128,blood:88,str:26},rate:13,
- actions:[
-  {label:"🚰 Seal the pump, boil all water",sub:"Snow argued this in 1854. You are four years early.",fx:{inf:-20,feb:0,pul:-8,str:6},note:"You chain the pump and order every jug boiled. It feels absurd. The new cases slow."},
-  {label:"💧 Give them water — as much as they want",sub:"They are pouring out of themselves.",fx:{inf:-8,pul:-10,blood:6,str:8},note:"Cup after cup. They drink like men in a desert. Some of them stay grey anyway."},
-  {label:"🩸 Bleed the worst case",sub:"Standard for ‘congestion’.",fx:{feb:-.5,pul:-8,blood:-20,str:-8,inf:4},note:"You take blood from a man already emptying himself. His eyes sink into his head."},
-  {label:"🍶 Laudanum for the cramps",sub:"The cramps twist them double.",fx:{pul:-12,str:-4,inf:2},note:"The cramps ease. The grey does not leave their faces."}],
- truth:{verdict:"CHOLERA — Vibrio, carried in the water. John Snow would prove it in 1854.",
-  body:["Cholera emptied London streets: <b>14,000 dead in the 1832 epidemic</b>. People blamed bad air, so they burned tar and prayed. The disease was in the water supply, spread by filth.",
-  "Snow removed one pump handle in Broad Street and the outbreak collapsed. Modern treatment is almost comically simple: <b>oral rehydration salts</b> — sugar and salt in clean water — which saves most victims. It was the boring stuff all along."]}}
-];
-let idx=0, S=null, totals={saved:0,dead:0,bleed:0,hands:0}, busy=false;
-const $=id=>document.getElementById(id);
-function log(html,cls){const p=document.createElement('p');if(cls)p.className=cls;p.innerHTML=html;$('log').appendChild(p);$('log').scrollTop=1e6}
-function startCase(i){const c=CASES[i];S={...c.start,day:1,rate:c.rate,over:false};busy=false;$('truth').className='truth';$('ward').classList.add('on');
- $('cName').textContent=c.name;$('cWho').textContent=c.who;$('cComplaint').textContent=c.complaint;$('log').innerHTML='';
- log(`<span class="day">— ${c.name.toUpperCase()} —</span>`,`day`);
- log(`Day 1. ${c.complaint}`);render();showActions(c);}
-function render(){const c=CASES[idx];$('cDay').textContent='Day '+S.day;$('cOf').textContent='OF '+c.name.toUpperCase();
- const set=(id,v,unit,bad)=>{const el=$(id);el.querySelector('b').textContent=v+unit;el.className='vital '+(bad?'bad':'good')};
- set('vFev',S.feb.toFixed(1),'°',S.feb>38.3);set('vPul',Math.round(S.pul),'',S.pul>110||S.pul<55);set('vBlo',Math.max(0,Math.round(S.blood)),'%',S.blood<55);set('vStr',Math.max(0,Math.round(S.str)),'%',S.str<35);
- $('patientSvg').classList.toggle('dead',S.over&&S.dead);
- $('skin').setAttribute('fill',S.dead?'#8d8d88':S.feb>=39.8?'#d98a6a':S.feb>=38.3?'#c99a7a':'#c9a184');}
-function showActions(c){const w=$('actions');w.innerHTML='';
- c.actions.forEach(a=>{const b=document.createElement('button');b.className='act';b.innerHTML=`${a.label}<small>${a.sub}</small>`;
-  b.onclick=()=>{if(busy)return;busy=true;b.disabled=true;take(a)};w.appendChild(b)})}
-function take(a){const c=CASES[idx];if(a.label.includes('Bleed'))totals.bleed++;if(a.label.includes('Wash your hands'))totals.hands++;
- log(`<span class="day">Day ${S.day}.</span> ${a.label} — ${a.note}`,'day');
- const fx=a.fx||{};S.feb+=(fx.feb||0);S.pul+=(fx.pul||0);S.blood+=(fx.blood||0);S.str+=(fx.str||0);
- const natural=S.rate+(fx.infRate||0);S.inf+=(fx.inf||0)+natural;
- if(S.inf<0)S.inf=0;if(S.blood<0)S.blood=0;if(S.str<0)S.str=0;
- if(S.blood<=10){end(false,'Bled white. The heart simply stopped trying.')}
- else if(S.inf>=100){end(false,'The fever took hold completely. By morning there was nothing left to treat.')}
- else if(S.inf<=0&&S.feb<=37.6){end(true,'The fever breaks. Colour returns to the face. Against all expectation — alive.')}
- else if(S.day>=14){end(S.inf<45,'Fourteen days. '+ (S.inf<45?'The worst has passed, though slowly.':'Still burning, still sinking. The ward takes the worst of them at night.'))}
- else{S.day++;render();showActions(c)}
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+/* ---------- 3D WARD ---------- */
+const holder=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);holder.appendChild(renderer.domElement);renderer.domElement.className='webgl';
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x070503,.045);
+const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);cam.position.set(0,4.2,9.5);
+scene.add(new THREE.AmbientLight(0x33291a,.7));
+const moon=new THREE.DirectionalLight(0x7f9db8,.5);moon.position.set(-6,8,-4);scene.add(moon);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,20),new THREE.MeshStandardMaterial({color:0x241a10,roughness:1}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+const wallMat=new THREE.MeshStandardMaterial({color:0x2e2416,roughness:1});
+[[0,3,-5,22,6,.3],[-9,3,0,.3,6,14],[9,3,0,.3,6,14]].forEach(([x,y,z,w,h,d])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);scene.add(m)});
+const candles=[];
+function bed3(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(1,0.45,2.6),new THREE.MeshStandardMaterial({color:0x4a3518,roughness:.9}));frame.position.y=.45;g.add(frame);
+ const sheet=new THREE.Mesh(new THREE.BoxGeometry(.95,.18,2.4),new THREE.MeshStandardMaterial({color:0xb9a982,roughness:1}));sheet.position.y=.75;g.add(sheet);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.28,14,12),new THREE.MeshStandardMaterial({color:0xc9a184,roughness:.8}));head.position.set(0,.95,-1);g.add(head);
+ const blanket=new THREE.Mesh(new THREE.BoxGeometry(.9,.14,1.6),new THREE.MeshStandardMaterial({color:0x5a4630,roughness:1}));blanket.position.set(0,.88,.35);g.add(blanket);
+ const stick=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.3,8),new THREE.MeshStandardMaterial({color:0xe8ddc4}));stick.position.set(.7,1,-.8);g.add(stick);
+ const flame=new THREE.Mesh(new THREE.SphereGeometry(.09,10,10),new THREE.MeshBasicMaterial({color:0xffb85c}));flame.position.set(.7,1.22,-.8);g.add(flame);
+ const light=new THREE.PointLight(0xff9a3c,14,7,2);light.position.set(.7,1.4,-.8);g.add(light);candles.push({flame,light,seed:Math.random()*10});
+ scene.add(g);return g}
+const bedGroups=[];[[-5.5,-1.6,.5],[-1.8,-2.2,0],[1.8,-2.2,0],[5.5,-1.6,-.5],[-3.6,1.6,.2],[3.6,1.6,-.2]].forEach(p=>bedGroups.push(bed3(p[0],p[1],p[2])));
+const dust=[];{const geo=new THREE.BufferGeometry();const n=500,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*18;pos[i*3+1]=Math.random()*5+.3;pos[i*3+2]=(Math.random()-.5)*12}geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd8c9a3,size:.035,transparent:true,opacity:.55}));scene.add(pts);dust.push(pts)}
+let dragX=0,dragY=0,tx=0,ty=0;addEventListener('pointerdown',e=>{dragX=e.clientX;dragY=e.clientY});
+addEventListener('pointermove',e=>{if(e.buttons){tx=THREE.MathUtils.clamp((e.clientX-dragX)*.004,-.7,.7);ty=THREE.MathUtils.clamp((e.clientY-dragY)*.002,-.1,.35)}});
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+let startT=performance.now();
+(function loop(){requestAnimationFrame(loop);const t=(performance.now()-startT)/1000;
+ cam.position.x+=((tx+Math.sin(t*.07)*.35)-cam.position.x)*.04;cam.position.y+=((4.2+ty)-cam.position.y)*.04;cam.lookAt(0,1,-1);
+ candles.forEach(c=>{const f=1+Math.sin(t*11+c.seed)*.18+Math.sin(t*23+c.seed*2)*.1;c.light.intensity=13*f;c.flame.scale.set(1,f,1)});
+ dust.forEach(d=>{d.rotation.y=t*.012;d.position.y=Math.sin(t*.15)*.15});
+ renderer.render(scene,cam)})();
+/* ---------- AUDIO: heartbeat + drone ---------- */
+let AC=null,master=null,heartOn=false,beatTimer=null,currentPulse=90;
+function initAudio(){if(AC)return;AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.75;
+ const d=AC.createDelay();d.delayTime.value=.5;const fb=AC.createGain();fb.gain.value=.3;const wet=AC.createGain();wet.gain.value=.25;
+ master.connect(AC.destination);master.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(AC.destination);
+ // low D-minor drone
+ [73.42,146.83,174.61].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.value=i? .025:.05;o.connect(g).connect(master);o.start()});
 }
-function end(saved,how){S.over=true;S.dead=!saved;if(saved)totals.saved++;else totals.dead++;
- log(`<span class="day">Day ${S.day}.</span> <span class="death">${saved?'SURVIVED. ':'DIED. '}${how}</span>`,'death');render();
- $('actions').innerHTML='';const t=CASES[idx].truth;const el=$('truth');
- el.innerHTML=`<h3>✝ What really happened</h3><p class="verdict">${t.verdict}</p>`+t.body.map(p=>`<p>${p}</p>`).join('')+
- `<button class="next" id="nextBtn">${idx<CASES.length-1?'Next patient →':'See the night’s tally →'}</button>`;
- el.classList.add('on');el.scrollIntoView({behavior:'smooth',block:'center'});
- $('nextBtn').onclick=()=>{idx++;if(idx<CASES.length)startCase(idx);else{$('ward').style.display='none';const ty=$('tally');ty.style.display='flex';$('tSaved').textContent=totals.saved;$('tDead').textContent=totals.dead;$('tBleed').textContent=totals.bleed;$('tHands').textContent=totals.hands;
-  const v=document.createElement('p');v.style.cssText='margin-top:22px;font-size:21px;line-height:1.6;max-width:760px';
-  v.innerHTML=totals.saved>=3?`<b style="color:#e9c98f">You saved ${totals.saved} of 5</b> — better than most house surgeons of 1850, who were trained to bleed and dose. The ones who saved people were the ones who washed, boiled, ventilated, and <i>watched</i>.`:`<b style="color:#e9c98f">${totals.dead} died.</b> That is not failure — that is 1850. The average house surgeon lost most of these five too. The difference between you and the doctors who finally fixed this was that you noticed <i>what</i> seemed to help.`;
-  document.querySelector('footer').prepend(v);window.scrollTo({top:0,behavior:'smooth'})}};}
-$('startBtn').onclick=()=>{$('startBtn').textContent='The ward is open…';$('startBtn').disabled=true;startCase(0)};
+function beat(){if(!heartOn)return;const t=AC.currentTime;[[0,.5],[.22,.32]].forEach(([off,v])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(58,t+off);o.frequency.exponentialRampToValueAtTime(38,t+off+.16);g.gain.setValueAtTime(v,t+off);g.gain.exponentialRampToValueAtTime(.001,t+off+.18);o.connect(g).connect(master);o.start(t+off);o.stop(t+off+.2)});
+ beatTimer=setTimeout(beat,60000/currentPulse)}
+function tone(f,dur=.7,vol=.1,type='sine',when=0){if(!AC)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.1)}
+/* ---------- GAME ---------- */
+const $=id=>document.getElementById(id);
+const FACES={well:'😌',worried:'😐',ill:'🤒',critical:'😵',dead:'💀'};
+const CASES=[
+ {name:"Ada Wren",who:"34 · new mother",face:'🤒',cause:"childbed fever",hint:"Burning brow two days after delivery. The doctor who attended her came straight from the autopsy room.",
+  start:{inf:52,str:58},rate:7.5,good:["wash","linen","rest"],bad:["bleed","laudanum"],
+  truth:"Streptococcal childbed fever — carried on unwashed hands from the dissecting room. Semmelweis, 1847."},
+ {name:"Thomas Bell",who:"27 · dock labourer",face:'😵',cause:"consumption",hint:"A month of coughing blood. He works in a damp hold, sleeps four to a bed.",
+  start:{inf:46,str:44},rate:5.5,good:["vent","broth","rest"],bad:["bleed","laudanum"],
+  truth:"Tuberculosis. One in seven deaths in Victorian England. No cure until antibiotics in the 1940s."},
+ {name:"Mary Okafor",who:"4 · fever, third day",face:'😵',cause:"pneumonia",hint:"Breathing fast, pulling at her ears. Bled twice already by the day doctor.",
+  start:{inf:64,str:34},rate:10,good:["sponge","linen","rest"],bad:["bleed","laudanum"],
+  truth:"Pneumonia — 'the captain of the men of death', leading killer of children. Penicillin made it a week of tablets."},
+ {name:"Henry Cole",who:"51 · steward",face:'🤒',cause:"wound infection",hint:"A clean cut five days ago, now swollen to the elbow. Dressings changed by the night nurse, hands unwashed.",
+  start:{inf:56,str:50},rate:8,good:["wash","linen"],bad:["bleed","cauterise"],
+  truth:"Staphylococcal wound infection. Before Lister's antisepsis, one in five surgical patients died of wounds."},
+ {name:"Ellen Marsh",who:"41 · cholera",face:'😵',cause:"cholera",hint:"Rice-water stools since dawn. She drinks from the street pump — so does half the ward.",
+  start:{inf:68,str:30},rate:12,good:["boil","isolate","water"],bad:["bleed","laudanum"],
+  truth:"Cholera from contaminated water. John Snow, 1854: remove the pump handle, end the outbreak. Modern cure: clean water with salt and sugar."},
+ {name:"Old Samuel",who:"68 · bronchitis",face:'😐',cause:"bronchitis",hint:"A winter cough in a cold ward. Weak, but his fever is modest and his pulse steady.",
+  start:{inf:30,str:52},rate:4,good:["rest","broth","vent"],bad:["bleed","laudanum"],
+  truth:"Mostly a stubborn bronchitis. He was the patient bleeding would have killed first — the frailest margin, the clearest lesson."}
+];
+let P=[],phase=1,selected=-1,handsClean=true,laudanum=6,linen=4,waterBoiled=false,over=false,started=false,hypothesisSeen=false;
+const ACTIONS=[
+ {id:'examine',label:'👁 Examine',sub:'Touching them dirties your hands. Reveals what you see.',fx:p=>{p.examined=true;if(!handsClean){p.inf+=7;log(`Your dirty hands pass something on. ${p.name}'s condition worsens.`,'death')}else log(`${p.name}: ${p.hint}`)}},
+ {id:'bleed',label:'🩸 Bleed',sub:'Standard for fever. Takes blood; fever dips, strength does not recover.',fx:p=>{p.feb=Math.max(35.8,p.feb-1.1);p.str-=13;p.blood-=18;p.inf+=2;if(!handsClean)p.inf+=5;log(`You bleed ${p.name}. The fever dips by evening. The colour does not return.`)},warn:1},
+ {id:'laudanum',label:'🍶 Laudanum',sub:'Quiets pain and pulse. Masks the truth; the sickness continues.',cost:'lau',fx:p=>{laudanum--;p.pulse=Math.max(45,p.pulse-16);p.str-=5;p.inf+=2;log(`Laudanum for ${p.name}. Quiet within the hour. Quiet is not better.`)},warn:1},
+ {id:'wash',label:'🧼 Wash hands in lime',sub:'Global: cleans your hands. Costs the whole phase.',global:1,fx:()=>{handsClean=true;log('You scrub in chlorinated lime. Your hands smell of bleach. The ward smells worse.')}},
+ {id:'boil',label:'🚰 Boil all water',sub:'Global: next patient you water, and cholera, is safer.',global:1,fx:()=>{waterBoiled=true;log('Every jug is boiled. It feels absurd. It is the most useful thing you have done all night.')}},
+ {id:'linen',label:'🧺 Fresh linen & bedding',sub:'Uses a linen set. Cuts infection where filth breeds.',cost:'linen',fx:p=>{linen--;p.inf-=14;p.str+=5;if(!handsClean)p.inf+=4;log(`${p.name} gets dry, clean bedding. The change is visible by morning.`)}},
+ {id:'rest',label:'🛏 Rest — do almost nothing',sub:'Warm bed, dim light, no interference.',fx:p=>{p.inf-=3;p.str+=7;p.feb=Math.max(36.6,p.feb-.3);log(`You leave ${p.name} in peace. Some patients mend when left alone.`)}},
+ {id:'vent',label:'🪟 Open windows',sub:'Cold air. Dilutes bad air — and germs.',fx:p=>{p.inf-=6;p.str+=2;log(`Windows open on ${p.name}. The ward smells of river. ${p.name} shivers, and breathes easier.`)}},
+ {id:'broth',label:'🥣 Broth & good food',sub:'From your own purse. Strength returns.',fx:p=>{p.str+=12;p.inf-=3;log(`Hot broth for ${p.name}. Their eyes brighten. Strength is not nothing.`)}},
+ {id:'sponge',label:'💧 Cool-water sponging',sub:'The nurses work, done by a doctor. Cools fever directly.',fx:p=>{p.feb=Math.max(36.5,p.feb-1.3);p.pulse-=6;p.inf-=2;log(`Cool cloths on ${p.name}. The forehead cools, hour by hour.`)}},
+ {id:'cauterise',label:'🔥 Cauterise wound',sub:'Seals the skin. What festers beneath is untouched.',fx:p=>{p.inf-=6;p.str-=7;p.pulse+=8;log(`Hot iron on ${p.name}. They scream. The skin seals; the swelling does not stop.`)},warn:1},
+ {id:'isolate',label:'🚪 Isolate the bed',sub:'Screen, separate jug, separate towel. Stops the ward catching it.',fx:p=>{p.isolated=true;p.inf-=6;log(`${p.name} is screened off. The other beds breathe a little easier.`)}},
+ {id:'water',label:'💧 Give water',sub:'Boiled water helps enormously; pump water spreads cholera.',fx:p=>{if(waterBoiled){p.inf-=10;p.str+=8;log(`Boiled water for ${p.name}. They drink like men in a desert — and keep it down.`)}else{p.inf+=8;log(`Pump water for ${p.name}. They drink, and the diarrhoea quickens. You wonder.`)}}},
+];
+function log(html,cls){const p=document.createElement('p');if(cls)p.className=cls;p.innerHTML=html;$('log').appendChild(p);$('log').scrollTop=1e6}
+function init(){P=CASES.map((c,i)=>({...c,inf:c.start.inf,str:c.start.str,feb:38.2+Math.random()*1.1,pulse:92+Math.random()*30,blood:100,dead:false,saved:false,examined:false,isolated:false,idx:i}));
+ $('phasebar').innerHTML=Array.from({length:12},()=>'<i></i>').join('');renderAll();log('<span class="t">11:00 PM.</span> Six beds. The day doctor bled three of them before leaving. The night nurse has not washed her hands since dinner.')}
+function renderAll(){const alive=P.filter(p=>!p.dead&&!p.saved).length;
+ $('clock').textContent=`${11+Math.floor((phase-1)/2)}:${(phase%2? '00':'30')} PM`.replace('12:','12:');$('clock').textContent=(phase<=4?'11:'+(phase===1?'00':phase===2?'30':'00')+' PM':phase<=6?'12:00 AM':'12:'+((phase-5)*30%60).toString().padStart(2,'0')+' AM');
+ $('phaseLabel').textContent=`PHASE ${phase} OF 12 · ONE ACTION · ${alive} STILL UNDECIDED`;
+ document.querySelectorAll('#phasebar i').forEach((el,i)=>{el.className=i<phase-1?'used':i===phase-1?'now':''});
+ $('rHands').textContent=handsClean?'Clean':'Dirty';$('resHands').className='res '+(handsClean?'clean':'dirty');
+ $('rLau').textContent=laudanum;$('rLinen').textContent=linen;$('rWater').textContent=waterBoiled?'Boiled':'Pump';$('rSaved').textContent=`${P.filter(p=>!p.dead).length} / 6`;
+ $('ward').innerHTML=P.map(p=>{const face=p.dead?'💀':p.inf>72?'😵':p.inf>48?'🤒':p.str<30?'😐':'😌';
+  const tag=p.dead?'<span class="tag bad">DEAD</span>':p.saved?'<span class="tag good">RECOVERED</span>':p.examined?`<span class="tag">${p.cause.toUpperCase()}?</span>`:'<span class="tag">UNEXAMINED</span>';
+  return `<article class="bed ${selected===p.idx?'sel':''} ${p.dead?'dead':''} ${p.saved?'saved':''}" data-i="${p.idx}">
+   <span class="no">BED ${p.idx+1}</span><h3>${p.name}</h3><p class="who">${p.who}</p>
+   <div class="face">${face}</div><p class="sym">${p.dead?'Cold. The candle is still burning for no one.':p.saved?'Resting. Colour returning.':p.examined?p.hint:'Not examined yet. You have not touched this patient.'}</p>
+   <div class="meters"><div class="meter"><label><span>Infection (hidden)</span><span>${Math.round(p.inf)}%</span></label><div class="tr"><i class="m-infection" style="width:${p.inf}%"></i></div></div>
+   <div class="meter"><label><span>Strength</span><span>${Math.round(p.str)}</span></label><div class="tr"><i class="m-strength" style="width:${p.str}%"></i></div></div></div>
+   <div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim)">${p.feb.toFixed(1)}° · pulse ${Math.round(p.pulse)}${p.isolated?' · ISOLATED':''}${p.blood<60?' · LOW BLOOD':''}</div>${tag}</article>`}).join('');
+ document.querySelectorAll('.bed').forEach(b=>b.onclick=()=>{if(over||P[+b.dataset.i].dead||P[+b.dataset.i].saved)return;selected=+b.dataset.i;currentPulse=Math.round(P[selected].pulse);openDeck();renderAll()});
+ bedGroups.forEach((g,i)=>{const p=P[i];if(p)g.children[2].material.color.set(p.dead?0x777777:p.inf>65?0xd98a6a:0xc9a184)})}
+function openDeck(){const p=P[selected];const deck=$('deck');deck.classList.add('on');
+ deck.innerHTML=`<h3>✚ ${p.name} — what do you do, surgeon?</h3><p class="who-line">${p.who} · fever ${p.feb.toFixed(1)}° · pulse ${Math.round(p.pulse)} · ${p.examined?p.hint:'Unexamined — examine first, or act blind.'}</p>
+ <div class="acts">${ACTIONS.filter(a=>!a.global).map(a=>`<button class="act ${a.warn?'warn':''}" data-a="${a.id}" ${a.cost==='lau'&&laudanum<=0?'disabled':''} ${a.cost==='linen'&&linen<=0?'disabled':''}>${a.label}<small>${a.sub}</small></button>`).join('')}</div>
+ <div class="global-acts"><button data-g="wash">🧼 Wash hands (whole phase)</button><button data-g="boil">🚰 Boil all water (whole phase)</button></div>`;
+ deck.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>doAction(ACTIONS.find(a=>a.id===b.dataset.a),p));
+ deck.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>doAction(ACTIONS.find(a=>a.id===b.dataset.g),null));
+ deck.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function doAction(a,p){if(over)return;$('deck').classList.remove('on');selected=-1;
+ if(a.global){a.fx(null)}else{a.fx(p);if(!['wash','boil'].includes(a.id))handsClean=false}
+ // natural progression
+ P.forEach(q=>{if(q.dead||q.saved)return;q.inf+=q.rate*.55;q.feb+=.12;q.pulse+=2;
+  if(q.cause==='cholera'&&!q.isolated&&Math.random()<.35){const v=P[Math.floor(Math.random()*6)];if(v!==q&&!v.dead&&!v.saved&&!v.isolated){v.inf+=5;log(`A new patient in the ward has the same stools. You do not know why yet.`,'death')}}
+  if(q.inf>=100||q.blood<=8||q.str<=0){q.dead=true;q.inf=100;log(`<span class="t">${q.name}</span> died in the night. The candle goes out on its own.`,'death')}
+  else if(q.inf<=8&&q.feb<37.4){q.saved=true;log(`<span class="t">${q.name}</span> turns the corner. Alive at dawn — against the odds.`)}
+  q.inf=Math.min(100,Math.max(0,q.inf))});
+ phase++;if(phase>12){finish()}else{renderAll()}
+}
+function finish(){over=true;if(heartOn){heartOn=false;clearTimeout(beatTimer)}const dead=P.filter(p=>p.dead).length,saved=P.length-dead;
+ let verdict,body;
+ if(dead<=1){verdict=`Only ${dead} died. That is not 1850 — that is the future, and you stumbled into it.`;body=`You likely washed your hands, boiled water, isolated the cholera, and resisted the lancet. The doctors of 1850 who did exactly this were called eccentric. They were right.`}
+ else if(dead<=3){verdict=`${dead} of six died. A good night, by workhouse standards — and a terrible one, by any other.`;body=`You saved some. The ones you lost probably died of what was on your hands, in your water, or in the blood you took. Notice which actions preceded which deaths — that noticing is the whole history of medicine.`}
+ else{verdict=`${dead} of six died. The ward did what wards did in 1850.`;body=`Bleeding, laudanum, and pump water treated the signs while the infection did its work. This is not your failure — it is the failure of a medicine that had no germ theory, no anaesthetic, and no one who believed in soap.`}
+ $('ending').innerHTML=`<h2>Dawn, St. Cuthbert's</h2><p class="score">${verdict} · ${saved} alive / ${dead} dead · hands washed ${P.filter(p=>p.examined).length} examinations · laudanum left: ${laudanum} · linen left: ${linen}</p>
+ <p>${body}</p><p><b>The pattern, stated plainly:</b> the patients who recovered were the ones whose hands, water, bedding and air were cleanest. The patients who died were exposed to your unwashed hands, unboiled water, and unnecessary blood loss. Semmelweis proved it in 1847 and was dismissed. Lister proved it again in 1867 and was laughed at. The truth took 25 years because it was <b>boring</b> — and because the people who should have believed it had already decided what medicine was.</p>
+ <ul>${P.map(p=>`<li><b>${p.name}</b> — ${p.dead?'died':'survived'} · ${p.truth}</li>`).join('')}</ul>
+ <p style="margin-top:20px"><button onclick="location.reload()">↺ Work another night</button></p>`;
+ $('ending').classList.add('on');$('deck').classList.remove('on');window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
+$('enterBtn').onclick=()=>{init();started=true;$('intro').classList.add('gone');$('hud').classList.add('on');$('journal').classList.add('on');
+ initAudio();if(AC.state==='suspended')AC.resume();heartOn=true;beat();tone(146.83,3,.08);tone(220,3,.06,'sine',.4);window.scrollTo({top:0,behavior:'smooth'})};
 </script></body></html>
