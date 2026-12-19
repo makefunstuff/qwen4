@@ -14,7 +14,7 @@
       tags: ['One-on-one', 'Real-time', 'Arcade'],
       color: '#ffb020',
       scene: 'pong',
-      play: 'PLAYABLE — YOUR MOUSE IS THE LEFT PADDLE',
+      play: 'PLAYABLE — MOUSE OR ↑↓ · SPACE/CLICK SERVES',
     },
     {
       year: 1978,
@@ -28,7 +28,7 @@
       tags: ['Wave-based', 'Score chase', 'Arcade'],
       color: '#8cc8ff',
       scene: 'invaders',
-      play: 'PLAYABLE — MOUSE STEERS, CLICK FIRES',
+      play: 'PLAYABLE — ←→ MOVE · SPACE/CLICK FIRES',
     },
     {
       year: 1980,
@@ -42,7 +42,7 @@
       tags: ['Navigation', 'Characters', 'Arcade'],
       color: '#ffe66d',
       scene: 'pacman',
-      play: 'PLAYABLE — MOUSE STEERS PAC-MAN',
+      play: 'PLAYABLE — ARROWS OR CLICK-STEER · EAT EVERY DOT',
     },
     {
       year: 1984,
@@ -492,316 +492,6 @@
     circle(context, width - 35, 35, 4, accent);
   }
 
-  // --- Pong: the visitor plays the left paddle against a weak AI ---
-
-  const pongToy = { ready: false, w: 0, h: 0, bx: 0, by: 0, vx: 0, vy: 0, ly: 0, ry: 0, sl: 0, sr: 0, trail: [] };
-
-  function servePong(width, height, direction) {
-    const angle = Math.random() * 0.6 - 0.3;
-    pongToy.bx = width / 2;
-    pongToy.by = height / 2;
-    pongToy.vx = direction * 230 * Math.cos(angle);
-    pongToy.vy = 230 * Math.sin(angle) + (Math.random() * 80 - 40);
-    pongToy.trail = [];
-  }
-
-  function drawPong(context, width, height, time, mechanic, ptr) {
-    if (!pongToy.ready || pongToy.w !== width || pongToy.h !== height) {
-      pongToy.ready = true;
-      pongToy.w = width;
-      pongToy.h = height;
-      pongToy.sl = 0;
-      pongToy.sr = 0;
-      servePong(width, height, Math.random() < 0.5 ? 1 : -1);
-      pongToy.ly = height / 2;
-      pongToy.ry = height / 2;
-    }
-    const toy = pongToy;
-    const PH = 92;
-    const PW = 10;
-    const M = 26;
-    const R = 8;
-
-    const targetL = ptr.inside ? ptr.y : height * (0.5 + Math.sin(time * 1.1) * 0.24);
-    toy.ly += clamp(targetL - toy.ly, -560 * frameDt, 560 * frameDt);
-    const targetR = toy.by + Math.sin(time * 0.9) * 18;
-    toy.ry += clamp(targetR - toy.ry, -300 * frameDt, 300 * frameDt);
-
-    if (!reduceMotion) {
-      toy.bx += toy.vx * frameDt;
-      toy.by += toy.vy * frameDt;
-      if (toy.by < R + 6) {
-        toy.by = R + 6;
-        toy.vy = Math.abs(toy.vy);
-      }
-      if (toy.by > height - R - 6) {
-        toy.by = height - R - 6;
-        toy.vy = -Math.abs(toy.vy);
-      }
-      if (toy.bx - R < M + PW && toy.vx < 0 && Math.abs(toy.by - toy.ly) < PH / 2 + R) {
-        toy.bx = M + PW + R;
-        toy.vx = Math.abs(toy.vx) * 1.05;
-        toy.vy += (toy.by - toy.ly) * 3;
-      }
-      if (toy.bx + R > width - M - PW && toy.vx > 0 && Math.abs(toy.by - toy.ry) < PH / 2 + R) {
-        toy.bx = width - M - PW - R;
-        toy.vx = -Math.abs(toy.vx) * 1.05;
-        toy.vy += (toy.by - toy.ry) * 3;
-      }
-      const speed = Math.hypot(toy.vx, toy.vy);
-      if (speed > 560) {
-        toy.vx *= 560 / speed;
-        toy.vy *= 560 / speed;
-      }
-      if (Math.abs(toy.vx) < 190) toy.vx = (toy.vx < 0 ? -1 : 1) * 190;
-      if (toy.bx < -24) {
-        toy.sr += 1;
-        servePong(width, height, 1);
-      } else if (toy.bx > width + 24) {
-        toy.sl += 1;
-        servePong(width, height, -1);
-      }
-
-      toy.trail.push([toy.bx, toy.by]);
-      if (toy.trail.length > 9) toy.trail.shift();
-    }
-
-    strokeLine(context, width / 2, 44, width / 2, height - 34, 'rgba(242,241,233,0.18)', 2);
-    context.font = '700 26px "Space Grotesk", sans-serif';
-    context.textAlign = 'center';
-    context.fillStyle = 'rgba(242, 241, 233, 0.92)';
-    context.fillText(pad(toy.sl), width * 0.38, 62);
-    context.fillText(pad(toy.sr), width * 0.62, 62);
-    context.textAlign = 'left';
-    canvasLabel(context, 'YOU', width * 0.38 - 12, 78, '#59665c');
-    canvasLabel(context, 'CPU', width * 0.62 - 12, 78, '#59665c');
-
-    roundedRect(context, M, toy.ly - PH / 2, PW, PH, 4, mechanic.color);
-    roundedRect(context, width - M - PW, toy.ry - PH / 2, PW, PH, 4, '#f2f1e9');
-
-    toy.trail.forEach(([tx, ty], index) => {
-      circle(context, tx, ty, 3 + index * 0.5, `rgba(242, 241, 233, ${0.04 + index * 0.025})`);
-    });
-    circle(context, toy.bx, toy.by, R, mechanic.color);
-    canvasLabel(context, 'FIRST TO LOSE IS THE MACHINE', width / 2, height - 18, '#8b978d', 'center');
-  }
-
-  // --- Space Invaders: mouse steers, click fires ---
-
-  const invToy = { ready: false, w: 0, h: 0, px: 0, shots: [], aliens: [], parts: [], score: 0, wave: 1, cd: 0 };
-
-  function spawnInvaders(width) {
-    invToy.aliens = [];
-    for (let row = 0; row < 3; row += 1) {
-      for (let column = 0; column < 6; column += 1) {
-        invToy.aliens.push({ column, row, alive: true });
-      }
-    }
-    invToy.shots = [];
-    invToy.parts = [];
-    invToy.wave = 1;
-    invToy.score = 0;
-    void width;
-  }
-
-  function drawInvaders(context, width, height, time, mechanic, ptr) {
-    if (!invToy.ready || invToy.w !== width || invToy.h !== height) {
-      invToy.ready = true;
-      invToy.w = width;
-      invToy.h = height;
-      invToy.px = width / 2;
-      spawnInvaders(width);
-    }
-    const toy = invToy;
-
-    const targetX = ptr.inside ? ptr.x : width / 2;
-    toy.px += clamp(targetX - toy.px, -640 * frameDt, 640 * frameDt);
-    toy.cd -= frameDt;
-    if (ptr.down && ptr.inside && toy.cd <= 0) {
-      toy.shots.push({ x: toy.px, y: height - 72 });
-      toy.cd = 0.26;
-    }
-
-    toy.shots.forEach((shot) => { shot.y -= 460 * frameDt; });
-    toy.shots = toy.shots.filter((shot) => shot.y > 16);
-
-    toy.parts.forEach((part) => {
-      part.x += part.vx * frameDt;
-      part.y += part.vy * frameDt;
-      part.life -= frameDt * 1.7;
-    });
-    toy.parts = toy.parts.filter((part) => part.life > 0);
-
-    const marchX = Math.sin(time * 1.4) * 9;
-    const alive = [];
-    toy.aliens.forEach((alien) => {
-      const ax = width * 0.2 + alien.column * width * 0.12 + marchX + (toy.wave - 1) * 6;
-      const ay = 92 + alien.row * 52 + (toy.wave - 1) * 10;
-      if (!alien.alive) return;
-      toy.shots.forEach((shot) => {
-        if (Math.abs(shot.x - ax) < 16 && Math.abs(shot.y - ay) < 13) {
-          alien.alive = false;
-          shot.y = -99;
-          toy.score += 100 + toy.wave * 25;
-          for (let i = 0; i < 10; i += 1) {
-            toy.parts.push({
-              x: ax,
-              y: ay,
-              vx: (Math.random() - 0.5) * 220,
-              vy: (Math.random() - 0.5) * 220,
-              life: 1,
-            });
-          }
-        }
-      });
-      if (alien.alive) {
-        alive.push(alien);
-        drawAlien(context, ax, ay, 0.85, alien.row === 1 ? '#f2f1e9' : mechanic.color);
-      }
-    });
-    toy.shots = toy.shots.filter((shot) => shot.y > -50);
-    if (alive.length === 0) {
-      toy.wave += 1;
-      toy.aliens.forEach((alien) => { alien.alive = true; });
-    }
-
-    roundedRect(context, toy.px - 15, height - 70, 30, 12, 5, '#f2f1e9');
-    strokeLine(context, toy.px, height - 70, toy.px, height - 91, '#f2f1e9', 2);
-    toy.shots.forEach((shot) => strokeLine(context, shot.x, shot.y, shot.x, shot.y - 16, mechanic.color, 3));
-    toy.parts.forEach((part) => {
-      context.fillStyle = `rgba(242, 241, 233, ${Math.max(part.life, 0).toFixed(2)})`;
-      context.fillRect(part.x - 2, part.y - 2, 4, 4);
-    });
-
-    context.font = '700 13px "Space Grotesk", sans-serif';
-    context.fillStyle = 'rgba(242, 241, 233, 0.9)';
-    context.textAlign = 'right';
-    context.fillText(`SCORE ${String(toy.score).padStart(6, '0')}`, width - 22, 34);
-    context.textAlign = 'left';
-    canvasLabel(context, `WAVE ${toy.wave}`, width - 92, 50, '#59665c');
-    canvasLabel(context, 'MOUSE STEERS · CLICK FIRES', width / 2, height - 18, '#8b978d', 'center');
-  }
-
-  function drawAlien(context, x, y, scale, color) {
-    roundedRect(context, x - 11 * scale, y - 8 * scale, 22 * scale, 16 * scale, 4 * scale, color);
-    circle(context, x - 6 * scale, y - 2 * scale, 2 * scale, '#0a0d0b');
-    circle(context, x + 6 * scale, y - 2 * scale, 2 * scale, '#0a0d0b');
-    strokeLine(context, x - 8 * scale, y + 8 * scale, x - 13 * scale, y + 14 * scale, color, 2 * scale);
-    strokeLine(context, x + 8 * scale, y + 8 * scale, x + 13 * scale, y + 14 * scale, color, 2 * scale);
-  }
-
-  // --- Pac-Man: mouse steers, eat the dots, dodge the ghosts ---
-
-  const pacToy = { ready: false, w: 0, h: 0, px: 0, py: 0, vx: 0, vy: 0, pellets: [], eaten: 0, flash: 0 };
-
-  function spawnPellets(width, height) {
-    pacToy.pellets = [];
-    [height * 0.28, height * 0.72].forEach((y) => {
-      for (let x = width * 0.16; x < width * 0.85; x += 34) {
-        pacToy.pellets.push({ x, y, eaten: false });
-      }
-    });
-    pacToy.eaten = 0;
-  }
-
-  function drawPacman(context, width, height, time, mechanic, ptr) {
-    if (!pacToy.ready || pacToy.w !== width || pacToy.h !== height) {
-      pacToy.ready = true;
-      pacToy.w = width;
-      pacToy.h = height;
-      pacToy.px = width * 0.35;
-      pacToy.py = height * 0.55;
-      spawnPellets(width, height);
-    }
-    const toy = pacToy;
-
-    const targetX = ptr.inside ? ptr.x : width * (0.35 + Math.sin(time * 0.8) * 0.16);
-    const targetY = ptr.inside ? ptr.y : height * 0.55;
-    const moveX = clamp(targetX - toy.px, -260 * frameDt, 260 * frameDt);
-    const moveY = clamp(targetY - toy.py, -260 * frameDt, 260 * frameDt);
-    toy.vx = moveX / Math.max(frameDt, 0.001);
-    toy.vy = moveY / Math.max(frameDt, 0.001);
-    toy.px += moveX;
-    toy.py += moveY;
-
-    toy.pellets.forEach((pellet) => {
-      if (pellet.eaten) return;
-      if (Math.hypot(pellet.x - toy.px, pellet.y - toy.py) < 15) {
-        pellet.eaten = true;
-        toy.eaten += 1;
-      }
-    });
-    if (toy.pellets.every((pellet) => pellet.eaten)) {
-      spawnPellets(width, height);
-      toy.flash = 1;
-    }
-
-    const ghosts = [
-      { x: width * (0.72 + Math.cos(time * 0.7) * 0.08), y: height * 0.36 + Math.sin(time * 2) * 8, color: '#ff7b6b' },
-      { x: width * (0.3 + Math.sin(time * 0.5) * 0.1), y: height * 0.72 + Math.cos(time * 1.7) * 8, color: '#8cc8ff' },
-    ];
-    ghosts.forEach((ghost) => {
-      if (toy.flash <= 0 && Math.hypot(ghost.x - toy.px, ghost.y - toy.py) < 26) {
-        toy.flash = 1;
-        toy.px = width * 0.35;
-        toy.py = height * 0.55;
-      }
-    });
-    toy.flash = Math.max(toy.flash - frameDt * 1.6, 0);
-
-    // maze walls
-    const left = width * 0.1;
-    const right = width * 0.9;
-    const top = 58;
-    const bottom = height - 48;
-    context.strokeStyle = '#8cc8ff';
-    context.lineWidth = 3;
-    context.strokeRect(left, top, right - left, bottom - top);
-    strokeLine(context, left + 70, top, left + 70, height * 0.46, '#8cc8ff', 3);
-    strokeLine(context, right - 70, height * 0.54, right - 70, bottom, '#8cc8ff', 3);
-    strokeLine(context, left, height * 0.55, width * 0.43, height * 0.55, '#8cc8ff', 3);
-    strokeLine(context, width * 0.57, height * 0.36, right, height * 0.36, '#8cc8ff', 3);
-
-    toy.pellets.forEach((pellet) => {
-      if (!pellet.eaten) circle(context, pellet.x, pellet.y, 2.5, '#f2f1e9');
-    });
-
-    const angle = Math.atan2(toy.vy, toy.vx);
-    const mouth = 0.16 + Math.abs(Math.sin(time * 6)) * 0.16;
-    context.beginPath();
-    context.moveTo(toy.px, toy.py);
-    context.arc(toy.px, toy.py, 16, angle + mouth * Math.PI, angle + Math.PI * 2 - mouth * Math.PI);
-    context.closePath();
-    context.fillStyle = mechanic.color;
-    context.fill();
-    circle(context, toy.px + 4, toy.py - 8, 2.4, '#0a0d0b');
-
-    ghosts.forEach((ghost) => {
-      roundedRect(context, ghost.x - 14, ghost.y - 14, 28, 30, 11, ghost.color);
-      circle(context, ghost.x - 5, ghost.y - 2, 3.4, '#f2f1e9');
-      circle(context, ghost.x + 5, ghost.y - 2, 3.4, '#f2f1e9');
-    });
-
-    if (toy.flash > 0) {
-      context.fillStyle = `rgba(242, 241, 233, ${(toy.flash * 0.3).toFixed(2)})`;
-      context.fillRect(0, 0, width, height);
-    }
-    context.font = '700 13px "Space Grotesk", sans-serif';
-    context.fillStyle = 'rgba(242, 241, 233, 0.9)';
-    context.textAlign = 'right';
-    context.fillText(`DOTS ${toy.eaten}/${toy.pellets.length}`, width - 22, 34);
-    context.textAlign = 'left';
-    canvasLabel(context, 'STEER WITH YOUR MOUSE', width / 2, height - 16, '#8b978d', 'center');
-  }
-
-  // The first three plates are mouse-first toys above; the remaining seven are
-  // real playable games from games.js (keyboard + click, routed when engaged).
-  const scenes = {
-    pong: drawPong,
-    invaders: drawInvaders,
-    pacman: drawPacman,
-  };
-
   // ---------- canvas sizing + render loop ----------
 
   function resizeRoom(room) {
@@ -839,15 +529,10 @@
       room.ctx.clearRect(0, 0, room.w, room.h);
       drawBackground(room.ctx, room.w, room.h, room.mech.color);
       const ptr = localPointer(room);
-      const scene = scenes[room.mech.scene];
       const game = roomGame(room);
-      if (scene) {
-        scene(room.ctx, room.w, room.h, reduceMotion ? 4.2 : now / 1000, room.mech, ptr);
-      } else if (game) {
-        if (!reduceMotion || ptr.inside) game.update(roomGameState(room), frameDt, heldKeys);
+      if (game) {
+        if (!reduceMotion || ptr.inside) game.update(roomGameState(room), frameDt, heldKeys, ptr);
         game.draw(room.ctx, roomGameState(room), room.w, room.h, now / 1000);
-      } else {
-        drawPong(room.ctx, room.w, room.h, reduceMotion ? 4.2 : now / 1000, room.mech, ptr);
       }
     });
   }
