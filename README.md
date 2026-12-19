@@ -35,6 +35,7 @@ Live at **https://makefunstuff.github.io/qwen4/**
   (rain on a tin roof, a harbour at dusk, a frozen forest, a city at 4 a.m.) that never repeat:
   layered Web Audio voices and a canvas that reacts to what is actually playing, with a
   shareable seed. See [`ambient/README.md`](./ambient/README.md) for the architecture notes.
+- **[The Mortality Cabinet](./medicine/)** — a Victorian interactive theatre of plague, pox and childbed fever: scrub 1200–2026, open six disease specimens, a before/after ward, a 'common cold, then' temperature lab, and generative melancholic Web Audio that follows the century. Single file, no dependencies.
 - **[Play Archive — history of game mechanics](./play-archive/)** — an interactive timeline of ten
   landmark mechanics from Pong to Among Us, with animated 2D diagrams, decade filters, search,
   and automatic playback. No build step or dependencies.

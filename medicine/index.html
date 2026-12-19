@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Mortality Cabinet — A History of Medicine, Before &amp; After</title>
+<meta name="description" content="An interactive Victorian theatre of plague, pox, pestilence and the inventions that ended them. Scrub 1,200 years. Hear it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%23c9a86a'/%3E%3Cpath d='M8 3v10M4 8h8' stroke='%23c9a86a'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap');
+:root{--ink:#e8ddc4;--dim:#9c8f74;--faint:#6f6350;--gold:#c9a86a;--gold2:#8a6f3e;--blood:#a33b2e;--teal:#6f9a8e;--paper:#14100a;--panel:rgba(20,16,10,.82);--line:#4a3d26}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{background:#080604;color:var(--ink);font-family:'EB Garamond',Georgia,serif;overflow-x:hidden}
+::selection{background:var(--gold);color:#14100a}
+canvas#stage{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 34%,rgba(0,0,0,.55) 78%,rgba(0,0,0,.92) 100%)}
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 22px 60px}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);text-align:center}
+h1{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(52px,10vw,128px);line-height:.9;text-align:center;letter-spacing:-.01em;margin:14px 0 6px}
+h1 em{font-style:italic;font-weight:500;color:var(--gold)}
+.rule{display:flex;align-items:center;gap:14px;max-width:640px;margin:18px auto}
+.rule:before,.rule:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+.rule span{color:var(--gold);font-size:18px}
+.lede{max-width:680px;margin:0 auto;text-align:center;font-size:clamp(18px,2.4vw,23px);line-height:1.55;color:#d8cbb0;font-style:italic}
+.hero{padding:9vh 0 4vh;text-align:center}
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px auto 0}
+button{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:rgba(20,16,10,.7);color:var(--ink);border:1px solid var(--gold2);padding:11px 18px;cursor:pointer;transition:.25s}
+button:hover{border-color:var(--gold);color:var(--gold);background:rgba(60,45,20,.5)}
+button.active{background:var(--gold);color:#14100a;border-color:var(--gold)}
+button:disabled{opacity:.35;cursor:default}
+/* theatre */
+.theatre{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(6px);padding:clamp(20px,4vw,44px);position:relative;box-shadow:0 40px 90px rgba(0,0,0,.7),inset 0 0 0 1px rgba(201,168,106,.08)}
+.theatre:before{content:"PLATE · I";position:absolute;top:10px;left:16px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--faint)}
+.theatre:after{content:"EST. IN MISERY";position:absolute;top:10px;right:16px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--faint)}
+.year{font-family:'Playfair Display',serif;font-size:clamp(64px,12vw,130px);font-weight:900;line-height:1;color:var(--gold);text-align:center;text-shadow:0 0 60px rgba(201,168,106,.25)}
+.era-name{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(24px,4vw,38px);text-align:center;margin-top:4px}
+.era-body{max-width:720px;margin:22px auto 0;font-size:19px;line-height:1.65;color:#d9cdae}
+.era-body b{color:var(--gold);font-weight:500}
+.deaths{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.stat{border:1px solid var(--line);padding:12px 18px;text-align:center;min-width:150px}
+.stat b{display:block;font-family:'Playfair Display',serif;font-size:30px;color:#e9c98f}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+input[type=range]{width:min(760px,92%);margin:34px auto 6px;display:block;-webkit-appearance:none;height:2px;background:linear-gradient(90deg,#3a2c16,#8a6f3e,#c9a86a,#6f9a8e);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#14100a;border:2px solid var(--gold);box-shadow:0 0 18px rgba(201,168,106,.8);cursor:grab}
+.ticks{display:flex;justify-content:space-between;max-width:760px;margin:0 auto;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--faint)}
+.ticks button{border:0;background:none;padding:4px;color:var(--faint)} .ticks button:hover{color:var(--gold)}
+.hint{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--faint);margin-top:14px;text-transform:uppercase}
+h2{font-family:'Playfair Display',serif;font-size:clamp(34px,6vw,56px);text-align:center;margin:80px 0 8px}
+h2 em{color:var(--gold)}
+.sub{text-align:center;color:var(--dim);font-style:italic;font-size:19px;max-width:640px;margin:0 auto 30px;line-height:1.55}
+/* cabinet */
+.cabinet{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{border:1px solid var(--line);background:var(--panel);padding:22px;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.card .glyph{font-size:38px;line-height:1}
+.card h3{font-family:'Playfair Display',serif;font-size:24px;margin:12px 0 4px}
+.card .when{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+.card p{color:#cbbfa4;line-height:1.55;margin-top:10px;font-size:16.5px}
+.card .bar{height:5px;background:#2a2113;margin-top:16px}.card .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blood),#d97b4a)}
+.card .k{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);margin-top:8px;letter-spacing:.1em}
+.card.open{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 24px 50px rgba(0,0,0,.6)}
+.card .cure{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--gold2);color:#e5d9bd;line-height:1.55}
+.card.open .cure{display:block}
+/* before / after */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.duo{grid-template-columns:1fr}}
+.side{border:1px solid var(--line);background:var(--panel);padding:26px}
+.side h3{font-family:'Playfair Display',serif;font-size:26px}
+.side.before h3{color:#d97b4a}.side.after h3{color:#8fc4b5}
+.side ul{list-style:none;margin-top:16px}
+.side li{padding:9px 0;border-bottom:1px solid #2c2314;line-height:1.5;color:#d5c9ad}
+.side li:before{content:"✦ ";color:var(--gold)}
+/* cold lab */
+.lab{border:1px solid var(--line);background:var(--panel);padding:clamp(20px,4vw,40px)}
+.lab .thermo{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.temp{font-family:'Playfair Display',serif;font-size:clamp(60px,11vw,110px);color:#a8c8e8;line-height:1}
+.lab p{line-height:1.65;font-size:18px;max-width:760px}
+.lab p b{color:var(--gold);font-weight:500}
+.meter{height:12px;background:#241a0e;margin:18px 0 8px;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7fb2e0,#e8ddc4,#d97b4a,#a33b2e);transition:width .2s}
+footer{margin-top:90px;text-align:center;color:var(--faint);font-style:italic;line-height:1.7}
+footer a{color:var(--gold);text-decoration:none}
+.epitaph{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(22px,4vw,34px);color:var(--ink);max-width:700px;margin:0 auto 24px}
+@media(max-width:600px){.stat{min-width:44%}}
+</style></head>
+<body>
+<canvas id="stage"></canvas><div class="vignette"></div><div class="grain"></div>
+<main>
+  <section class="hero">
+    <p class="eyebrow">A Cabinet of Mortality · 1200 — 2026 · No anaesthetic</p>
+    <h1>The Mortality<br><em>Cabinet</em></h1>
+    <div class="rule"><span>✦</span></div>
+    <p class="lede">Before the medicine, there was only the waiting room — and the waiting room was a grave.
+    Plague, pox, childbed fever, the common cold itself. Scrub the centuries. Watch what died, and what saved us.</p>
+    <div class="controls">
+      <button id="musicBtn" aria-pressed="false">♪ Play the melancholy</button>
+      <button id="tourBtn">Begin the tour →</button>
+      <button id="randomBtn">A random death</button>
+      <a href="../" style="text-decoration:none"><button>← Back to qwen4</button></a>
+    </div>
+  </section>
+
+  <section class="theatre" aria-live="polite">
+    <div class="year" id="year">1348</div>
+    <div class="era-name" id="eraName">The Black Death</div>
+    <p class="era-body" id="eraBody"></p>
+    <div class="deaths">
+      <div class="stat"><b id="sDeaths">—</b><span>Dead in the age</span></div>
+      <div class="stat"><b id="sLife">—</b><span>Years of life, average</span></div>
+      <div class="stat"><b id="sHope">—</b><span>Chance of surviving childhood</span></div>
+    </div>
+    <input type="range" id="scrub" min="1200" max="2026" step="1" value="1348" aria-label="Year">
+    <div class="ticks"><span>1200</span><span>1400</span><span>1600</span><span>1800</span><span>1900</span><span>2026</span></div>
+    <p class="hint">← → keys scrub the centuries · the sky, fog &amp; music follow</p>
+  </section>
+
+  <h2>Specimens of <em>Sickness</em></h2>
+  <p class="sub">Six killers, drawn from the cabinet. Click a specimen to open its drawer — what it did, and the thing that finally stopped it.</p>
+  <div class="cabinet" id="cabinet"></div>
+
+  <h2>Before &amp; <em>After</em></h2>
+  <p class="sub">The same life, lived on either side of the great inventions.</p>
+  <div class="duo">
+    <div class="side before"><h3>✚ Before — c. 1850</h3><ul>
+      <li>A toothache means a blacksmith pulls the tooth, awake, with pincers.</li>
+      <li>Childbirth kills roughly 1 in 100 mothers — and 1 in 10 babies.</li>
+      <li>A cut that "looks clean" festers, swells, and turns to lockjaw.</li>
+      <li>Diarrhoea in an infant is a death sentence, and no one knows why.</li>
+      <li>The cure for fever is bloodletting — more blood, less life.</li></ul></div>
+    <div class="side after"><h3>✚ After — today</h3><ul>
+      <li>The same tooth comes out under local anaesthetic, in minutes, painless.</li>
+      <li>Childbirth kills about 1 in 3,000 mothers in rich countries.</li>
+      <li>Antibiotics turn that festering cut into a week of tablets.</li>
+      <li>Clean water and oral rehydration salts save millions of children a year.</li>
+      <li>Paracetamol cools a fever without taking a drop of blood.</li></ul></div>
+  </div>
+
+  <h2>The <em>Common Cold</em>, Then</h2>
+  <p class="sub">Trivial now. A century ago, a "mere cold" could be the first cough of pneumonia — the captain of the men of death.</p>
+  <div class="lab">
+    <div class="thermo"><div class="temp" id="temp">18°C</div>
+      <div><p style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.25em;color:var(--gold)">DRAG THE ROOM'S TEMPERATURE</p>
+      <input type="range" id="tempRange" min="-8" max="24" step="1" value="18" style="width:280px;margin:12px 0" aria-label="Room temperature"></div></div>
+    <div class="meter"><i id="riskFill" style="width:20%"></i></div>
+    <p id="coldText"></p>
+    <p style="margin-top:14px">Cold air does not <i>cause</i> a cold — viruses do — but cold, dry air dries the nose's defences, traps rhinoviruses longer, and sends a Victorian labourer, already hungry and damp, straight to bed with a chill. Then pneumonia did the rest. <b>Warmth, rest and fluids were not folk remedies. They were the treatment.</b></p>
+  </div>
+
+  <footer>
+    <p class="epitaph">"Man is born to die — but medicine lengthened the sentence."</p>
+    <p>Data are rounded historical estimates (WHO, Our World in Data, parish &amp; Bills of Mortality) — the past kept imperfect books.<br>
+    Built as a single page, with no images harmed. · <a href="../">qwen4</a> · medicine/</p>
+  </footer>
+</main>
+<script>
+const ERAS=[
+{y:1200,name:"The Age of Plague, Unnamed",body:`No germ theory, no microscope worth the name. Sickness is <b>miasma</b> — bad air, bad humours, a poisoned season. Treatment: prayer, phlebotomy, and strong smells. A physician's best tool was a confident voice.`,deaths:"~1 in 3 by age 5",life:"30 yrs",hope:"1 in 2"},
+{y:1348,name:"The Black Death",body:`Rats, fleas, and a bacterium no one could see. Ships from the Black Sea unloaded plague into Messina, then Genoa, then <b>Europe</b>. Blisters the size of eggs. Death in three days. A third of humanity — perhaps <b>50 million people</b> — gone. The Church, the doctors, the leeches: all helpless.`,deaths:"~50 million",life:"32 yrs",hope:"1 in 3"},
+{y:1550,name:"Pox &amp; the Surgeon's Trade",body:`Syphilis arrives with returning armies and is blamed on everyone else. Barbers shave in the morning and <b>amputate at noon</b>. Anesthesia is a rag soaked in spirits. The operating theatre is a tavern, lit by candlelight, while apprentices hold the patient's arms down.`,deaths:"~1 in 4 by age 20",life:"28 yrs",hope:"1 in 3"},
+{y:1800,name:"The Victorian Nursery of Death",body:`London's death rate is among the world's worst — yet this is the age of the <b>Victorian</b>: gaslight, fog, workhouses, and white-painted nurseries full of dead children. Cholera rides the water pipes. Childbed fever kills one mother in ten in some lying-in hospitals. Laudanum is sold over the counter, and it is the only painkiller there is.`,deaths:"~1 in 8 children",life:"38 yrs",hope:"3 in 4"},
+{y:1847,name:"The Hand-Washing Miracle",body:`Ignaz Semmelweis notices that doctors who wash their hands in chlorinated lime — after the autopsy room — stop killing new mothers. Childbed deaths fall from <b>1 in 10 to 1 in 300</b>. His colleagues call him mad. He dies in an asylum. The truth was in his hands all along.`,deaths:"1 in 300 mothers",life:"40 yrs",hope:"4 in 5"},
+{y:1883,name:"Koch's Bacillus",body:`Robert Koch grows <b>tuberculosis</b> in a dish and proves a germ causes a disease. Louis Pasteur follows with vaccines. For the first time, sickness has an enemy with a name, a shape — and, soon, a weapon against it. The microscope becomes the new stethoscope.`,deaths:"1 in 7 deaths = TB",life:"45 yrs",hope:"4 in 5"},
+{y:1928,name:"The Mold That Saved Millions",body:`Alexander Fleming leaves a petri dish open in a London lab. A mould drifts in and kills the staphylococcus around it. He publishes it and the world shrugs. A decade later Florey and Chain turn <b>penicillin</b> into medicine — and pneumonia, once the captain of the men of death, becomes a prescription.`,deaths:"1 in 10 deaths = pneumonia",life:"52 yrs",hope:"9 in 10"},
+{y:1955,name:"The Salk Shot",body:`Poliomyelitis empties swimming pools every summer; iron lungs fill wards. One vial, one shot, one morning in 1955 — and <b>polio collapses</b> in a generation. Smallpox, killer of emperors, is declared eradicated in 1980. Humanity wins its first total war against a disease.`,deaths:"polio: near zero",life:"68 yrs",hope:"19 in 20"},
+{y:2026,name:"The Modern Ward",body:`mRNA vaccines, CRISPR, imaging that sees inside the body without cutting it. Life expectancy has doubled since the Victorian nursery. The old killers are still here — resistant, mutating, patient — but for the first time in history, <b>we usually win</b>. The cabinet stays open, just in case.`,deaths:"~8 yrs gained / decade",life:"73 yrs (world)",hope:"19 in 20"}
+];
+const DISEASES=[
+{g:"🦠",name:"The Black Death",when:"1347 — 1351 · Yersinia pestis",p:"Bubo-swollen, fever-broken, dead in days. Fleas on rats on ships. No treatment existed; flight was the only medicine, and it worked.",k:"MORTALITY · up to 60% in a town",pct:60,cure:"✦ The cure: none, for 600 years. Then — flea control, sanitation, and antibiotics against Y. pestis. The plague bacillus still exists. It is kept, studied, and outnumbered."},
+{g:"☀️",name:"Smallpox",when:"Ancient — 1980 · variola virus",p:"Pustules from scalp to sole. One in three died; survivors were scarred for life. Emperors, including Justinian and the young George Washington's contemporaries, fell to it.",k:"MORTALITY · ~30% · 300–500M dead in the 20th c. alone",pct:30,cure:"✦ The cure: Edward Jenner's cowpox inoculation (1796), then mass vaccination. Declared eradicated in 1980 — the only human disease ever completely wiped out."},
+{g:"🫁",name:"Tuberculosis",when:"Ancient — the White Plague",p:"The cough that would not stop. Night sweats, wasting, blood in the phlegm. Consumptives were kept in sanatoria to die beautifully, apart. It killed one in seven of all who died, for centuries.",k:"MORTALITY · ~50% untreated",pct:50,cure:"✦ The cure: streptomycin (1943), then combination antibiotics. A 6-month course cures what once guaranteed a slow death. It remains the world's deadliest single infectious disease — but curable."},
+{g:"🤰",name:"Childbed Fever",when:"Peak 1800s · streptococcus",p:"A healthy woman gives birth, feels well for two days — then fever, agony, death. Doctors carried the infection from autopsy to delivery room on unwashed hands, and called it fate.",k:"MORTALITY · 1 in 10 in lying-in wards",pct:10,cure:"✦ The cure: Semmelweis's hand-washing (1847), antisepsis, then antibiotics. Modern maternal death from sepsis is rare where care is clean. The lesson cost a generation of mothers."},
+{g:"🤧",name:"The Common Cold",when:"Always · rhinoviruses",p:"In 1900 a cold in a damp tenement could slide into bronchitis, then pneumonia — the leading killer of children. Sneezes were treated with bleeding and blistering. The 'cold' was never trivial; the era made it lethal.",k:"MORTALITY · via pneumonia, up to 1 in 4 of the frail",pct:25,cure:"✦ The cure: none — and none needed. Rest, warmth, fluids, and the knowledge that most colds resolve. What changed was everything around it: clean air, antibiotics for the pneumonia that followed, and no more bloodletting."},
+{g:"🧠",name:"Rabies",when:"Ancient — Lyssa",p:"A bite, then weeks of dread, then hydrophobia: the throat that cannot swallow water, the terror that cannot be calmed. Death was certain, and watched, and pitiless — for victim and for the dog.",k:"MORTALITY · ~100% once symptoms began",pct:100,cure:"✦ The cure: Pasteur's post-exposure vaccine (1885) — first given to a bitten boy, Joseph Meister, who lived. Today prompt vaccination after a bite is almost always life-saving."}
+];
+const $=id=>document.getElementById(id);
+function eraFor(y){let e=ERAS[0];for(const r of ERAS)if(y>=r.y)e=r;return e}
+function render(y){const e=eraFor(y);$('year').textContent=y;$('eraName').innerHTML=e.name;$('eraBody').innerHTML=e.body;$('sDeaths').textContent=e.deaths;$('sLife').textContent=e.life;$('sHope').textContent=e.hope;document.body.dataset.era=e.y}
+$('scrub').addEventListener('input',e=>render(+e.target.value));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){$('scrub').value=Math.max(1200,Math.min(2026,+$('scrub').value+(e.key==='ArrowRight'?10:-10)));render(+$('scrub').value)}});
+$('cabinet').innerHTML=DISEASES.map((d,i)=>`<article class="card" tabindex="0" role="button" aria-expanded="false"><div class="glyph">${d.g}</div><h3>${d.name}</h3><p class="when">${d.when}</p><p>${d.p}</p><div class="bar"><i style="width:${d.pct}%"></i></div><p class="k">${d.k}</p><div class="cure">${d.cure}</div></article>`).join('');
+document.querySelectorAll('.card').forEach(c=>{const t=()=>{c.classList.toggle('open');c.setAttribute('aria-expanded',c.classList.contains('open'))};c.onclick=t;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+$('randomBtn').onclick=()=>{const c=document.querySelectorAll('.card');const pick=c[Math.floor(Math.random()*c.length)];pick.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{pick.classList.add('open');pick.focus()},500)};
+let tourTimer; $('tourBtn').onclick=()=>{if(tourTimer){clearInterval(tourTimer);tourTimer=null;$('tourBtn').textContent='Begin the tour →';return}$('tourBtn').textContent='Stop the tour ■';let y=1200;$('scrub').value=y;render(y);tourTimer=setInterval(()=>{y+=8;if(y>2026){clearInterval(tourTimer);tourTimer=null;$('tourBtn').textContent='Begin the tour →';return}$('scrub').value=y;render(y)},90)};
+/* cold lab */
+function cold(t){$('temp').textContent=t+'°C';$('riskFill').style.width=Math.max(6,Math.min(100,(24-t)*4+18))+'%';
+$('coldText').innerHTML=t<0?`<b>${t}°C.</b> Ice on the inside of the window. Breath hangs in the air like a held note. Noses run, chests tighten — and in a house with no central heating, a cold is a rehearsal for pneumonia.`
+:t<10?`<b>${t}°C.</b> Cold and damp — the Victorian winter. Mucus thickens, the nose's defences slow, and every sneeze is a small emergency in a room full of people who cannot afford to stay home.`
+:t<17?`<b>${t}°C.</b> Chilly, but survivable. A cold here is miserable, not mortal — unless you are six years old, malnourished, and sleeping three to a bed.`
+:`<b>${t}°C.</b> Warm. The defences of the nose work best at body temperature, and the virus finds a less hospitable home. This — warmth, rest, fluids — was the whole of pre-modern treatment, and it was not wrong.`}
+$('tempRange').addEventListener('input',e=>cold(+e.target.value));cold(18);
+/* canvas atmosphere: fog, embers, drifting germs, candle glow */
+const cv=$('stage'),ctx=cv.getContext('2d');let W,H,parts=[];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+addEventListener('resize',resize);resize();
+for(let i=0;i<90;i++)parts.push({x:Math.random()*2000,y:Math.random()*1200,r:.6+Math.random()*2.2,v:.12+Math.random()*.4,o:.15+Math.random()*.5,germ:Math.random()<.18});
+function frame(){ctx.clearRect(0,0,W,H);const y=+$('scrub').value;const t=(y-1200)/826; // hue shifts: plague green -> victorian amber -> modern teal
+const c1=[40,52,30],c2=[90,70,40],c3=[40,80,80];const mix=t<.6?[c1[0]+(c2[0]-c1[0])*t/.6,c1[1]+(c2[1]-c1[1])*t/.6,c1[2]+(c2[2]-c1[2])*t/.6]:[c2[0]+(c3[0]-c2[0])*(t-.6)/.4,c2[1]+(c3[1]-c2[1])*(t-.6)/.4,c2[2]+(c3[2]-c2[2])*(t-.6)/.4];
+const g=ctx.createRadialGradient(W*.5,H*.42,40,W*.5,H*.5,Math.max(W,H)*.75);g.addColorStop(0,`rgba(${mix[0]},${mix[1]},${mix[2]},.34)`);g.addColorStop(.55,'rgba(10,8,5,.25)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+for(const p of parts){p.x+=p.v;p.y+=Math.sin(p.x*.01+performance.now()*.0004)*.15;if(p.x>W+10){p.x=-10;p.y=Math.random()*H}
+ctx.beginPath();ctx.arc(p.x% (W+20)-10,p.y,p.r,0,7);ctx.fillStyle=p.germ?`rgba(200,120,90,${p.o*.7})`:`rgba(230,210,170,${p.o})`;ctx.fill()}
+requestAnimationFrame(frame)}requestAnimationFrame(frame);
+/* generative melancholy: D minor, slow piano-ish tones over a low drone */
+let AC,master,on=false,step=0;const SCALE=[0,3,5,7,10,12,15];
+function tone(f,dur,type='sine',vol=.16,when=0){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;const t=AC.currentTime+when;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.1)}
+function schedule(){if(!on)return;const t=+( $('scrub').value);const tempo=t<1800?1.35:1;const base=146.83; // D3
+if(step%4===0){tone(base/2,4,'triangle',.10);tone(base,4,'sine',.05)}
+const n=SCALE[Math.floor(Math.random()*SCALE.length)];tone(base*2*Math.pow(2,n/12),2.4+Math.random()*1.4,'sine',.13);
+if(Math.random()<.35)tone(base*Math.pow(2,SCALE[Math.floor(Math.random()*3)]/12),2,'triangle',.07,0.2);
+if(Math.random()<.22)tone(base*4*Math.pow(2,[0,3,7][Math.floor(Math.random()*3)]/12),1.6,'sine',.04,.4);
+step++;setTimeout(schedule,1050*tempo)}
+$('musicBtn').onclick=()=>{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;const d=AC.createDelay();d.delayTime.value=.42;const fb=AC.createGain();fb.gain.value=.34;const wet=AC.createGain();wet.gain.value=.3;master.connect(AC.destination);master.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(AC.destination)}
+on=!on;$('musicBtn').textContent=on?'♪ Stop the melancholy':'♪ Play the melancholy';$('musicBtn').classList.toggle('active',on);$('musicBtn').setAttribute('aria-pressed',on);if(on){AC.resume();schedule()}};
+render(1348);
+</script></body></html>
